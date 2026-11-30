@@ -153,6 +153,9 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
 .sc-scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
 .sc-scene>*{margin:6px 0;font-size:21px;line-height:1.8;opacity:0;filter:blur(12px);transform:translateY(18px);transition:opacity 1.2s,filter 1.2s,transform 1.2s}
 .sc-scene.on{pointer-events:auto}
+.kin{display:flex;gap:12px;align-items:flex-start;text-align:center}
+.kin>div{flex:1;min-width:0}
+.kin p{margin:0 0 10px;font-family:'Aref Ruqaa','Amiri',serif;font-size:clamp(15px,4.4vw,21px);line-height:1.8;overflow-wrap:break-word}
 .sc-scene.on>*{opacity:1;filter:none;transform:none}
 .sc-scene:not(.on)>*{transition-delay:0s!important;visibility:hidden;transition:opacity .8s,filter .8s,visibility 0s .8s}
 .sc-big,.sc-names{font-family:'Aref Ruqaa','Amiri',serif}
@@ -384,8 +387,8 @@ window.lxScenes=function(inv,isPreview){
   const scenes=[];
   const scene=items=>{const d=mk('div','sc-scene');items.forEach((x,i)=>{x.style.transitionDelay=i*.5+'s';d.append(x)});stage.append(d);scenes.push(d)};
   scene([mk('p','sc-big',inv.grad?'الحمد لله الذي بنعمته تتم الصالحات':'بارك الله لهما وبارك عليهما وجمع بينهما في خير')]);
-  const fams=(inv.grad?[inv.groomFamily]:[inv.groomFamily,inv.groomMother,inv.brideFamily,inv.brideMother]).map(n).filter(Boolean);
-  if(fams.length){const items=[mk('p','','بكل الحب والتقدير يتشرف')];fams.forEach((f,i)=>{if(i)items.push(mk('p','','و'));items.push(mk('p','sc-big',f))});scene(items)}
+  const sides=(inv.grad?[[inv.groomFamily]]:[[inv.groomFamily,inv.groomMother],[inv.brideFamily,inv.brideMother]]).map(g=>g.map(x=>(x||'').trim()).filter(Boolean));
+  if(sides.some(g=>g.length)){const cols=document.createElement('div');cols.className='kin';cols.dir='rtl';sides.forEach(g=>{if(!g.length&&sides.length<2)return;const c=document.createElement('div');g.forEach(f=>{const p=document.createElement('p');p.textContent=f;c.append(p)});cols.append(c)});scene([mk('p','','بكل الحب والتقدير يتشرف'),cols])}
   scene([mk('p','',inv.grad?'بدعوتكم لحضور حفل تخرج':'بدعوتكم لحضور حفل زفاف'),mk('p','sc-names',names)]);
   const row=mk('div','sc-row');
   [['📅',inv.date],['🕒',inv.time],['📍',hall+(inv.address?' - '+inv.address:'')]].forEach(([ic,t])=>{const c=mk('div');c.append(mk('b','',ic),mk('span','',t));row.append(c)});
@@ -447,9 +450,9 @@ window.luxStart=function(inv,isPreview){
   });
   const v=(inv.venue||'').trim(), hall=/^(صالة|قاعة|نادي|فندق|منزل)/.test(v)?v:'صالة '+v;
   $('lxHall').textContent=hall; $('gVenue').textContent=hall;
-  const fams=(inv.grad?[inv.groomFamily]:[inv.groomFamily,inv.groomMother,inv.brideFamily,inv.brideMother]).map(x=>(x||'').trim()).filter(Boolean);
-  if(fams.length){ $('lxFamWrap').hidden=false; $('lxFams').textContent='';
-    fams.forEach(f=>{const x=document.createElement('p');x.className='lx-venue';x.textContent=f;$('lxFams').append(x)}); }
+  const sides=(inv.grad?[[inv.groomFamily]]:[[inv.groomFamily,inv.groomMother],[inv.brideFamily,inv.brideMother]]).map(g=>g.map(x=>(x||'').trim()).filter(Boolean));
+  if(sides.some(g=>g.length)){ $('lxFamWrap').hidden=false; $('lxFams').textContent='';
+    const cols=document.createElement('div');cols.className='kin';cols.dir='rtl';sides.forEach(g=>{if(!g.length&&sides.length<2)return;const c=document.createElement('div');g.forEach(f=>{const p=document.createElement('p');p.textContent=f;c.append(p)});cols.append(c)});$('lxFams').append(cols); }
   const d=new Date(inv.date+'T'+(inv.time||'00:00'));
   $('lxCal').onclick=()=>{
     if(isNaN(d))return;

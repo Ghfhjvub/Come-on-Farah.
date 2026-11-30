@@ -127,6 +127,29 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
 #lxSound{position:fixed;z-index:70;bottom:16px;right:16px;width:46px;height:46px;border-radius:50%;border:1px solid #c9a45c;background:#170d10cc;color:#f1d58e;font-size:18px}
 #lxSound[hidden]{display:none}
 #guestContent #lxPlay,#guestContent #lxSound{display:none}
+.sc{--ink:#1c2d5a;--fl:#233a78;position:fixed;inset:0;z-index:50;overflow:hidden;background:radial-gradient(circle at 70% 25%,#fffdf8,#e9e1d5);color:var(--ink);max-width:520px;margin:0 auto}
+.sc.wine{--ink:#7a1620;--fl:#4d1018}
+.sc-fl{position:absolute;width:62%;animation:scSway 6s ease-in-out infinite alternate}
+.sc-fl svg{display:block;width:100%;fill:var(--fl)}
+.sc-fl path{fill:none;stroke:#9a6a45;stroke-width:2.5}
+.sc-fl .c{fill:#d6a85c}
+.sc-fl.a{top:-14px;left:-14px;transform-origin:top left}
+.sc-fl.b{bottom:-14px;right:-14px;scale:-1}
+.sc-art{position:absolute;bottom:0;left:50%;translate:-50%;max-width:88%;max-height:50vh;width:auto!important;height:auto!important}
+.sc-stage{position:absolute;inset:18vh 22px 14vh}
+.sc.has-art .sc-stage{inset:12vh 18px 50vh}
+.sc-scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+.sc-scene>*{margin:6px 0;font-size:21px;line-height:1.8;opacity:0;filter:blur(12px);transform:translateY(18px);transition:opacity 1.2s,filter 1.2s,transform 1.2s}
+.sc-scene.on{pointer-events:auto}
+.sc-scene.on>*{opacity:1;filter:none;transform:none}
+.sc-scene:not(.on)>*{transition-delay:0s!important;visibility:hidden;transition:opacity .8s,filter .8s,visibility 0s .8s}
+.sc-big,.sc-names{font-family:'Aref Ruqaa','Amiri',serif}
+.sc-scene>.sc-big{font-size:30px}
+.sc-scene>.sc-names{font-size:42px}
+.sc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:16px!important}
+.sc-row b{display:block;font-size:30px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:8px}
+.sc-btn{display:block;width:100%;margin-top:10px;padding:11px;border:1px solid var(--ink);border-radius:99px;background:#fffdf8cc;color:var(--ink);font:700 17px 'Amiri',serif}
+@keyframes scSway{to{rotate:4deg}}
 @keyframes lxUp{from{opacity:0;transform:translateY(45px)}to{opacity:1;transform:none}}
 @keyframes lxZoom{from{transform:scale(1.25)}to{transform:scale(1)}}
 @keyframes lxShine{to{background-position:-220% 0}}
@@ -190,6 +213,16 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
     <div style="margin:14px 0;padding:14px;border:1px dashed #c9a45c;border-radius:14px;text-align:center">
       <label style="display:block;font-weight:700;margin-bottom:8px">🎵 أضف موسيقى للدعوة (اختياري، حتى 5 ميجابايت)</label>
       <input type="file" id="musicFile" accept="audio/*" style="max-width:100%">
+    </div>
+    <div style="margin:14px 0;padding:14px;border:1px dashed #c9a45c;border-radius:14px;text-align:center">
+      <label style="display:block;font-weight:700;margin-bottom:8px">🎬 طريقة العرض</label>
+      <select id="showStyle" style="width:100%;padding:10px;border-radius:10px;font:inherit">
+        <option value="">تمرير تلقائي (الذهبي)</option>
+        <option value="navy">مشاهد متتالية - أزرق كحلي</option>
+        <option value="wine">مشاهد متتالية - عنابي</option>
+      </select>
+      <label style="display:block;margin:12px 0 6px">رسمة العروسين للمشاهد (اختياري، PNG بخلفية شفافة)</label>
+      <input type="file" id="artFile" accept="image/png,image/webp,image/jpeg" style="max-width:100%">
     </div>
     <button class="primary" id="approveBtn" onclick="approveOrder()">✅ الموافقة وإنشاء رابط الدعوة</button>
     <div id="approveResult" hidden>
@@ -307,6 +340,36 @@ window.luxMusic=function(src){
   if(c.classList.contains('go')) start();
   document.addEventListener('visibilitychange',()=>{ if(document.hidden)a.pause(); else if(c.classList.contains('go'))start(); });
 };
+window.lxScenes=function(inv){
+  const mk=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
+  const root=mk('div',inv.style==='wine'?'sc wine':'sc'); root.id='sc';
+  const flower=(cx,cy,r)=>{let o='';for(let i=0;i<6;i++)o+='<ellipse cx="'+cx+'" cy="'+(cy-r*.6)+'" rx="'+r*.42+'" ry="'+r*.68+'" transform="rotate('+i*60+' '+cx+' '+cy+')"/>';return o+'<circle class="c" cx="'+cx+'" cy="'+cy+'" r="'+r*.22+'"/>'};
+  const spray='<svg viewBox="0 0 200 200"><path d="M0 20Q70 30 90 90T190 130M30 25Q40 80 20 140M80 70Q130 40 160 20"/>'+flower(35,40,38)+flower(95,95,26)+flower(25,140,20)+flower(160,25,16)+flower(180,128,13)+'</svg>';
+  ['a','b'].forEach(c=>{const f=mk('div','sc-fl '+c);f.innerHTML=spray;root.append(f)});
+  if(inv.art){const i=mk('img','sc-art');i.src=inv.art;root.append(i);root.classList.add('has-art')}
+  const stage=mk('div','sc-stage'); root.append(stage);
+  const n=x=>(x||'').trim();
+  const names=inv.grad?n(inv.groom):n(inv.groom)+' و '+n(inv.bride);
+  const hall=document.getElementById('lxHall').textContent;
+  const scenes=[];
+  const scene=items=>{const d=mk('div','sc-scene');items.forEach((x,i)=>{x.style.transitionDelay=i*.5+'s';d.append(x)});stage.append(d);scenes.push(d)};
+  scene([mk('p','sc-big',inv.grad?'الحمد لله الذي بنعمته تتم الصالحات':'بارك الله لهما وبارك عليهما وجمع بينهما في خير')]);
+  const fams=[inv.groomFamily,inv.grad?'':inv.brideFamily].map(n).filter(Boolean);
+  if(fams.length){const items=[mk('p','','بكل الحب والتقدير يتشرف')];fams.forEach((f,i)=>{if(i)items.push(mk('p','','و'));items.push(mk('p','sc-big',f))});scene(items)}
+  scene([mk('p','',inv.grad?'بدعوتكم لحضور حفل تخرج':'بدعوتكم لحضور حفل زفاف'),mk('p','sc-names',names)]);
+  const row=mk('div','sc-row');
+  [['📅',inv.date],['🕒',inv.time],['📍',hall+(inv.address?' - '+inv.address:'')]].forEach(([ic,t])=>{const c=mk('div');c.append(mk('b','',ic),mk('span','',t));row.append(c)});
+  scene([mk('p','','وذلك بمشيئة الله تعالى'),row]);
+  const again=mk('button','sc-btn','↻ إعادة العرض'), more=mk('button','sc-btn','التفاصيل ودفتر التهاني');
+  const last=[mk('p','sc-big','حضوركم يُتمّ فرحتنا')]; if(n(inv.welcome))last.push(mk('p','',inv.welcome));
+  const acts=mk('div'); acts.append(more,again); last.push(acts); scene(last);
+  document.getElementById('guestContent').append(root);
+  let timer;
+  const show=i=>{scenes.forEach((x,k)=>x.classList.toggle('on',k===i)); if(i<scenes.length-1)timer=setTimeout(()=>show(i+1),i===scenes.length-2?7000:5500)};
+  again.onclick=()=>{clearTimeout(timer);show(0)};
+  more.onclick=()=>{clearTimeout(timer);root.remove();window.scrollTo(0,0)};
+  setTimeout(()=>show(0),900);
+};
 window.luxStart=function(inv){
   const $=i=>document.getElementById(i);
   const people=inv.grad?[[inv.groom,inv.groomFamily]]:[[inv.groom,inv.groomFamily],[inv.bride,inv.brideFamily]];
@@ -372,7 +435,7 @@ window.luxStart=function(inv){
     for(let i=0;i<18;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.animationDuration=(8+Math.random()*9)+'s';p.style.animationDelay=(Math.random()*9)+'s';$('lxPetals').append(p)}
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
     document.querySelectorAll('.lx-rv').forEach(el=>io.observe(el));
-    setTimeout(play,4500);
+    if(inv.style){done=true;window.lxScenes(inv)} else setTimeout(play,4500);
   };
 };
 </script>
@@ -573,6 +636,8 @@ function openOrder(id){
   document.getElementById('approveResult').hidden=true;
   document.getElementById('approveBtn').hidden=false;
   document.getElementById('musicFile').value='';
+  document.getElementById('artFile').value='';
+  document.getElementById('showStyle').value='';
   renderOrder();
 }
 function backToList(){
@@ -614,6 +679,17 @@ async function approveOrder(){
   const btn=document.getElementById('approveBtn');
   btn.disabled=true;
   try{
+    inv.style=document.getElementById('showStyle').value;
+    const art=document.getElementById('artFile').files[0];
+    if(art && inv.style){
+      const bmp=await createImageBitmap(art);
+      const k=Math.min(1,700/bmp.width,1000/bmp.height);
+      const cv=document.createElement('canvas'); cv.width=Math.round(bmp.width*k); cv.height=Math.round(bmp.height*k);
+      cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+      const url=cv.toDataURL('image/webp',0.85);
+      if(url.length<800000) inv.art=url;
+      else showToast('الرسمة كبيرة جدًا ولم تُضف');
+    }
     if(file){
       showToast('جارٍ رفع الموسيقى...');
       const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});

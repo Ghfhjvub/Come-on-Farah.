@@ -4,6 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7e8eb"><meta name="description" content="يلا نفرح — اصنع دعوتك الإلكترونية لمناسبتك بتصميم فاخر ومميز.">
 <title>يلا نفرح | دعوتك تبدأ هنا</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ghfhjvub.github.io/Come-on-Farah./">
+<meta property="og:title" content="يلا نفرح | لكم دعوة خاصة 💌">
+<meta property="og:description" content="افتح الرابط لمشاهدة الدعوة">
+<meta property="og:image" content="https://ghfhjvub.github.io/Come-on-Farah./preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="927">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <script>
@@ -154,6 +163,7 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
 .art-pick{height:130px;padding:4px;border:2px solid #eadde0;border-radius:12px;background:#f1ebe2;cursor:pointer}
 #artGallery .art-pick img{width:100%;height:100%;object-fit:contain}
 .art-pick.on{border-color:#c4366c;box-shadow:0 0 0 3px #c4366c44}
+#guestContent .lx-arthero img{object-fit:contain;object-position:top;padding-top:16px;box-sizing:border-box;height:66%;animation:lxUp 2.5s both paused}
 @keyframes lxUp{from{opacity:0;transform:translateY(45px)}to{opacity:1;transform:none}}
 @keyframes lxZoom{from{transform:scale(1.25)}to{transform:scale(1)}}
 @keyframes lxShine{to{background-position:-220% 0}}
@@ -185,14 +195,33 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
 <section class="step"><div class="step-head"><span class="num">٤</span><h2>رسالة الترحيب</h2></div><div class="field"><textarea id="welcome">يسعدنا ويشرفنا حضوركم ومشاركتكم أجمل لحظات عمرنا. وجودكم بيننا هو أجمل هدية في هذا اليوم المميز.</textarea></div></section>
 <section class="step"><div class="step-head"><span class="num">٥</span><h2>برنامج الحفل <span class="sub">(اختياري)</span></h2></div><div id="program"><div class="program-row"><input type="time" value="19:30"><input placeholder="استقبال الضيوف" value="استقبال الضيوف"><button class="remove" onclick="removeProgram(this)">×</button></div><div class="program-row"><input type="time" value="20:30"><input placeholder="الزفة" value="الزفة"><button class="remove" onclick="removeProgram(this)">×</button></div><div class="program-row"><input type="time" value="21:30"><input placeholder="العشاء" value="العشاء"><button class="remove" onclick="removeProgram(this)">×</button></div></div><button class="add" onclick="addProgram()">+ إضافة فقرة</button></section>
 <section class="step"><div class="step-head"><span class="num">٦</span><h2>موسيقى الدعوة</h2></div><div class="music-preview"><b>🎧 استمع إلى معاينة موسيقية أصلية</b><audio controls preload="none" src="assets/wedding-preview.wav">متصفحك لا يدعم تشغيل الصوت.</audio><small>موسيقى تجريبية أصلية أضفناها لمعاينة أجواء الدعوة.</small></div><div class="music-list"><label class="music"><input type="radio" name="music" value="موسيقى القالب الافتراضية" checked><span><b>موسيقى القالب الافتراضية</b><small>اللحن الأصلي لكل قالب</small></span></label><label class="music"><input type="radio" name="music" value="موكب العروس"><span><b>موكب العروس</b><small>نغمات هادئة ورومانسية</small></span></label><label class="music"><input type="radio" name="music" value="زفة سودانية ملكية"><span><b>زفة سودانية ملكية</b><small>إيقاع سوداني حماسي</small></span></label><label class="music"><input type="radio" name="music" value="زفة الأقصر"><span><b>زفة الأقصر</b><small>طابع مصري أصيل</small></span></label><label class="music"><input type="radio" name="music" value="بدون موسيقى"><span><b>بدون موسيقى</b><small>الدعوة تفتح بدون أي صوت</small></span></label></div><p class="hint">اختيار الموسيقى طلب منك فقط؛ سنؤكد توفر المقطع المناسب عند تجهيز الدعوة.</p></section>
-<section class="step"><div class="step-head"><span class="num">🎬</span><h2>موسيقاك وطريقة العرض</h2></div><div style="margin-top:14px;padding:14px;border:1px dashed #c9a45c;border-radius:14px"><label style="display:block;font-weight:700;margin-bottom:8px">🎵 ارفع الموسيقى التي تريدها (اختياري، حتى 5 ميجابايت)</label><input type="file" id="musicFile" accept="audio/*" style="max-width:100%"></div><div style="margin-top:14px;padding:14px;border:1px dashed #c9a45c;border-radius:14px"><label style="display:block;font-weight:700;margin-bottom:8px">طريقة العرض</label><select id="showStyle" style="width:100%;padding:12px;border-radius:12px;font:inherit"><option value="">تمرير تلقائي (الذهبي)</option><option value="navy">مشاهد متتالية - أزرق كحلي</option><option value="wine">مشاهد متتالية - عنابي</option></select><label style="display:block;margin:12px 0 8px;font-weight:700">اختر رسمة العروسين (اختياري، تظهر في عرض المشاهد)</label><div id="artGallery"></div><label style="display:block;margin:12px 0 8px">أو ارفع رسمتك (PNG بخلفية شفافة)</label><input type="file" id="artFile" accept="image/png,image/webp,image/jpeg" style="max-width:100%"></div></section>
+<section class="step"><div class="step-head"><span class="num">🎬</span><h2>موسيقاك وطريقة العرض</h2></div><div style="margin-top:14px;padding:14px;border:1px dashed #c9a45c;border-radius:14px"><label style="display:block;font-weight:700;margin-bottom:8px">🎵 ارفع الموسيقى التي تريدها (اختياري، حتى 5 ميجابايت)</label><input type="file" id="musicFile" accept="audio/*" style="max-width:100%"></div><div style="margin-top:14px;padding:14px;border:1px dashed #c9a45c;border-radius:14px"><label style="display:block;font-weight:700;margin-bottom:8px">طريقة العرض</label><select id="showStyle" style="width:100%;padding:12px;border-radius:12px;font:inherit"><option value="">تمرير تلقائي (الذهبي)</option><option value="navy">مشاهد متتالية - أزرق كحلي</option><option value="wine">مشاهد متتالية - عنابي</option></select><label style="display:block;margin:12px 0 8px;font-weight:700">اختر رسمة العروسين (اختياري، تتلوّن الدعوة كلها بألوانها)</label><div id="artGallery"></div><label style="display:block;margin:12px 0 8px">أو ارفع رسمتك (PNG بخلفية شفافة)</label><input type="file" id="artFile" accept="image/png,image/webp,image/jpeg" style="max-width:100%"></div></section>
 <section class="step"><div class="step-head"><span class="num">٧</span><h2>التواصل</h2></div><div class="field"><label>رقم واتساب للتواصل <span class="sub">(يظهر للضيوف إذا رغبت)</span></label><input id="clientWhatsapp" type="tel" placeholder="مثال: +249XXXXXXXXX"></div><div class="field"><label>بريدك الإلكتروني <span class="sub">(اختياري)</span></label><input id="email" type="email" placeholder="you@email.com"></div><div class="contact-note">📩 بعد إرسال الطلب ستصل إشارة فورية لصاحب الموقع عبر واتساب، وسيراجع طلبك ويرسل لك رابط دعوتك الخاصة.</div></section>
 <div class="footer">يلا نفرح — لحظاتكم الجميلة تستحق دعوة استثنائية ✨</div>
 </div></main>
-<div class="sticky-pay"><p class="price">سعر الإطلاق <s>10$</s> <b>3$</b> — الدفع عبر بنكك فقط</p><div class="pay-actions" style="grid-template-columns:1fr"><button class="bankak" onclick="submitOrder('بنكك — بنك الخرطوم')">🇸🇩 الدفع عبر بنكك وإرسال الطلب</button></div></div><div class="toast" id="toast"></div>
+<div class="sticky-pay"><p class="price">السعر <b>10,000 جنيه سوداني</b> — الدفع عبر بنكك فقط</p><div class="pay-actions" style="grid-template-columns:1fr"><button class="bankak" onclick="document.getElementById('payModal').hidden=false">🇸🇩 الدفع عبر بنكك وإرسال الطلب</button></div></div><div class="toast" id="toast"></div>
 <div style="text-align:center;padding:8px 0 24px"><button type="button" onclick="location.hash='admin';location.reload()" style="background:none;border:1px solid #d9c3ca;border-radius:999px;padding:8px 22px;color:#8a7279;font:inherit;font-size:13px;cursor:pointer">🔒 الإدارة</button></div>
 </div>
 
+<div id="payModal" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="pay-box" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <h3 id="payTitle">لتأكيد الطلب</h3>
+    <p>أرسل <b>إشعار الدفع</b> في الواتساب لبدء العمل</p>
+    <p class="pay-price">10,000 جنيه سوداني</p>
+    <button type="button" class="pay-ok" onclick="document.getElementById('payModal').hidden=true;submitOrder('بنكك — بنك الخرطوم')">✅ تأكيد الطلب</button>
+    <button type="button" class="pay-no" onclick="document.getElementById('payModal').hidden=true">رجوع</button>
+  </div>
+</div>
+<style>
+#payModal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:#2b1418aa;direction:rtl}
+#payModal[hidden]{display:none}
+.pay-box{width:100%;max-width:360px;padding:26px 20px;border-radius:22px;background:#fffdfd;text-align:center;color:#4a303a;box-shadow:0 20px 60px #0005}
+.pay-box p{font-size:17px;line-height:1.9}
+.pay-price{font-weight:700;color:#c4366c}
+.pay-ok,.pay-no{display:block;width:100%;margin-top:10px;padding:13px;border-radius:99px;font:inherit;font-weight:700;cursor:pointer}
+.pay-ok{border:0;background:#1f7a4d;color:#fff}
+.pay-no{border:1px solid #d9c3ca;background:none;color:#8a7279}
+</style>
 <section id="adminView" class="admin-wrap">
   <div class="admin-card" id="adminGate">
     <div class="admin-lock">🔒</div>
@@ -362,7 +391,40 @@ window.lxScenes=function(inv){
   more.onclick=()=>{clearTimeout(timer);root.remove();window.scrollTo(0,0)};
   setTimeout(()=>show(0),900);
 };
+window.lxTheme=function(inv){
+  const art=inv.art||'', key=art.startsWith('g:')?+art.slice(2):0;
+  const src=key?window.ART[key-1]:art;
+  if(!src)return;
+  const hero=document.getElementById('gHeroImg');
+  hero.src=src; hero.parentElement.classList.add('lx-arthero');
+  /* [dark, mid, accent, accent-light, ink] */
+  const T=[['#1d070c','#5a1524','#c9967a','#f3d3bd','#6e1424'],
+    ['#08080a','#2b2b30','#a9adb8','#eceef3','#1c1c20'],
+    ['#070d1f','#16295a','#c9a14a','#f5dc93','#14275a'],
+    ['#2a2112','#6d5830','#d8b45f','#fbe8b4','#7a5c1e'],
+    ['#2e0f1c','#8c3a5a','#e9a3bb','#ffdbe6','#9a2f58'],
+    ['#03160f','#0f4a36','#c6a253','#f0da98','#0e4a35'],
+    ['#1b1029','#563b7a','#bda4dd','#ecdfff','#52367a'],
+    ['#0b0906','#2c2416','#c9a45c','#f4dc9a','#241c0e'],
+    ['#050c26','#112a75','#b9c6ee','#eef2ff','#122a70']][key-1];
+  if(!T)return;
+  const [dk,mid,ac,lt,ink]=T, gold='linear-gradient(120deg,'+ac+','+lt+' 50%,'+ac+')';
+  const g='#guestContent', st=document.createElement('style');
+  st.textContent=`html[data-mode="guest"],html[data-mode="guest"] body{background:${dk}}
+  ${g}{background:radial-gradient(circle at 50% 30%,${mid},${dk} 75%)}
+  ${g} #lxCover{background:radial-gradient(circle,${mid},${dk})}
+  ${g} .lx-cbox,${g} .lx-card,${g} #lxOpen,${g} .lx-count div{border-color:${ac};outline-color:${ac}66}
+  ${g} .lx-shade{background:linear-gradient(transparent 55%,${dk})}
+  ${g} h3,${g} .lx-bism,${g} .lx-orn,${g} .lx-date b,${g} .lx-count b{color:${lt}}
+  ${g} h1 span,${g} h1 i,${g} .lx-cnames span,${g} .lx-cnames i{background-image:linear-gradient(100deg,${ac},${lt} 50%,${ac})}
+  ${g} #lxOpen,${g} .lx-btn{background-image:${gold};color:${dk}}
+  ${g} .sc{--ink:${ink};--fl:${mid};background:radial-gradient(circle at 70% 25%,#fffdf9,${lt})}
+  ${g} .sc .sc-btn{background:#fffdf9cc;color:${ink};border-color:${ink}}
+  ${g} .sc-fl .c{fill:${ac}}`;
+  document.head.append(st);
+};
 window.luxStart=function(inv){
+  window.lxTheme(inv);
   const $=i=>document.getElementById(i);
   const people=inv.grad?[[inv.groom,inv.groomFamily]]:[[inv.groom,inv.groomFamily],[inv.bride,inv.brideFamily]];
   [$('gTitle'),$('lxCoverNames')].forEach(el=>{
@@ -442,10 +504,10 @@ window.ART=["data:image/webp;base64,UklGRgr0AABXRUJQVlA4WAoAAAAQAAAAVgEAbgIAQUxQ
       const on=!b.classList.contains('on');
       box.querySelectorAll('.art-pick').forEach(x=>x.classList.remove('on'));
       window._art=on?i+1:0;
-      if(on){ b.classList.add('on'); up.value=''; if(!st.value) st.value=(i===0?'wine':'navy'); }
+      if(on){ b.classList.add('on'); up.value=''; }
     };
   });
-  up.addEventListener('change',()=>{ window._art=0; box.querySelectorAll('.art-pick').forEach(x=>x.classList.remove('on')); if(up.files[0]&&!st.value) st.value='navy'; });
+  up.addEventListener('change',()=>{ window._art=0; box.querySelectorAll('.art-pick').forEach(x=>x.classList.remove('on')); });
 })();
 </script>
 <script type="module">
@@ -575,8 +637,8 @@ async function submitOrder(payment){
   try{
     order.style=document.getElementById('showStyle').value;
     const art=document.getElementById('artFile').files[0];
-    if(!art && order.style && window._art) order.art='g:'+window._art;
-    if(art && order.style){
+    if(!art && window._art) order.art='g:'+window._art;
+    if(art){
       const bmp=await createImageBitmap(art);
       const k=Math.min(1,700/bmp.width,1000/bmp.height);
       const cv=document.createElement('canvas'); cv.width=Math.round(bmp.width*k); cv.height=Math.round(bmp.height*k);
@@ -603,10 +665,11 @@ async function submitOrder(payment){
   const adminLink=location.origin+location.pathname+'#admin';
   const msg='🌸 طلب جديد من موقع يلا نفرح\n'
     +'👤 '+who+'\n'
-    +'📅 '+order.date+' — 🕒 '+order.time+'\n\n'
+    +'📅 '+order.date+' — 🕒 '+order.time+'\n'
+    +'💳 المبلغ: 10,000 جنيه — سأرسل إشعار الدفع هنا لبدء العمل\n\n'
     +'افتح لوحة التحكم للمراجعة والموافقة:\n'+adminLink;
   const wa='https://wa.me/'+OWNER_WHATSAPP+'?text='+encodeURIComponent(msg);
-  if(file) location.href=wa; else window.open(wa,'_blank');
+  location.href=wa;
   showToast('تم إرسال طلبك! سنرسل لك رابط دعوتك قريبًا عبر واتساب 💌');
 }
 

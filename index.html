@@ -121,6 +121,11 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
 #lxPlay[hidden]{display:none}
 .lx-cnames span,#guestContent h1 span,#guestContent h1 i,.lx-cnames i{background:linear-gradient(100deg,#d9b461 20%,#fff3c9 50%,#d9b461 80%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding:2px 0}
 .lx-cnames .lx-fam,#guestContent h1 .lx-fam{font-size:.55em;line-height:1.5}
+#lxHall{font-size:23px;color:#fff3d8;margin:12px 0 0}
+#guestContent .lx-btn{display:block;width:100%;box-sizing:border-box;margin-top:14px;padding:14px 18px;border:0;color:#2b1418;background:linear-gradient(120deg,#b8903f,#f7e2a4 50%,#b8903f);background-size:200% 100%;animation:lxShine 5s linear infinite;box-shadow:0 8px 22px #0006}
+#guestContent .lx-btn[hidden]{display:none}
+#lxSound{position:fixed;z-index:70;bottom:16px;right:16px;width:46px;height:46px;border-radius:50%;border:1px solid #c9a45c;background:#170d10cc;color:#f1d58e;font-size:18px}
+#lxSound[hidden]{display:none}
 @keyframes lxUp{from{opacity:0;transform:translateY(45px)}to{opacity:1;transform:none}}
 @keyframes lxZoom{from{transform:scale(1.25)}to{transform:scale(1)}}
 @keyframes lxShine{to{background-position:-220% 0}}
@@ -181,6 +186,10 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
     <button class="pill" style="margin-bottom:14px" onclick="backToList()">→ رجوع للقائمة</button>
     <h2>📋 مراجعة الطلب</h2>
     <div id="orderDetails"></div>
+    <div style="margin:14px 0;padding:14px;border:1px dashed #c9a45c;border-radius:14px;text-align:center">
+      <label style="display:block;font-weight:700;margin-bottom:8px">🎵 أضف موسيقى للدعوة (اختياري، حتى 5 ميجابايت)</label>
+      <input type="file" id="musicFile" accept="audio/*" style="max-width:100%">
+    </div>
     <button class="primary" id="approveBtn" onclick="approveOrder()">✅ الموافقة وإنشاء رابط الدعوة</button>
     <div id="approveResult" hidden>
       <div class="odiv"></div>
@@ -210,6 +219,7 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
     </div>
     <div id="lxPetals" aria-hidden="true"></div>
     <button type="button" id="lxPlay" hidden>⏸</button>
+    <button type="button" id="lxSound" hidden>🔇</button>
 
     <header class="lx-hero">
       <img id="gHeroImg" src="" alt="">
@@ -217,6 +227,7 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
       <div class="lx-herotext">
         <p id="gKicker"></p>
         <h1 id="gTitle"></h1>
+        <p id="lxHall"></p>
         <div class="lx-orn">❦</div>
       </div>
     </header>
@@ -226,6 +237,12 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
         <p class="lx-bism">﴿ وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ﴾</p>
         <div class="lx-orn">✦</div>
         <p id="gWelcome"></p>
+      </section>
+
+      <section class="lx-card lx-rv" id="lxFamWrap" hidden>
+        <h3>بكل الحب والسرور</h3>
+        <p class="lx-note">يتشرف بدعوتكم</p>
+        <div id="lxFams"></div>
       </section>
 
       <section class="lx-card lx-rv">
@@ -253,6 +270,8 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
         <p class="lx-final">حضوركم يُتمّ فرحتنا</p>
         <div class="lx-orn">❦</div>
         <a id="gWhatsLink" class="lx-btn" target="_blank" rel="noopener" hidden>تواصل معنا عبر واتساب</a>
+        <button type="button" class="lx-btn" id="lxCal">📅 أضف الموعد إلى التقويم</button>
+        <button type="button" class="lx-btn" id="lxShare">📤 شارك الدعوة</button>
       </section>
 
       <section class="lx-card guestbook lx-rv">
@@ -274,15 +293,43 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
 </section>
 
 <script>
+window.luxMusic=function(src){
+  const a=new Audio(src), b=document.getElementById('lxSound'), c=document.getElementById('guestContent');
+  a.loop=true; b.hidden=false;
+  let off=false;
+  const sync=()=>b.textContent=a.paused?'🔇':'🎵';
+  a.onplay=a.onpause=sync;
+  const start=()=>{ if(!off&&a.paused) a.play().catch(()=>{}); };
+  b.onclick=e=>{ e.stopPropagation(); if(a.paused){off=false;start()}else{off=true;a.pause()} };
+  document.addEventListener('click',e=>{ if(e.target!==b) start(); });
+  document.addEventListener('touchend',e=>{ if(e.target!==b) start(); });
+  if(c.classList.contains('go')) start();
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden)a.pause(); else if(c.classList.contains('go'))start(); });
+};
 window.luxStart=function(inv){
   const $=i=>document.getElementById(i);
   const people=inv.grad?[[inv.groom,inv.groomFamily]]:[[inv.groom,inv.groomFamily],[inv.bride,inv.brideFamily]];
   [$('gTitle'),$('lxCoverNames')].forEach(el=>{
     el.textContent='';
     const add=(tag,text,cls)=>{const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;el.append(x)};
-    people.forEach(([n,f],k)=>{ if(k)add('i','و'); add('span',(n||'').trim()); if((f||'').trim())add('span',f.trim(),'lx-fam'); });
+    people.forEach(([n],k)=>{ if(k)add('i','و'); add('span',(n||'').trim()); });
   });
+  const v=(inv.venue||'').trim(), hall=/^(صالة|قاعة|نادي|فندق|منزل)/.test(v)?v:'صالة '+v;
+  $('lxHall').textContent=hall; $('gVenue').textContent=hall;
+  const fams=[inv.groomFamily,inv.grad?'':inv.brideFamily].map(x=>(x||'').trim()).filter(Boolean);
+  if(fams.length){ $('lxFamWrap').hidden=false; $('lxFams').textContent='';
+    fams.forEach(f=>{const x=document.createElement('p');x.className='lx-venue';x.textContent=f;$('lxFams').append(x)}); }
   const d=new Date(inv.date+'T'+(inv.time||'00:00'));
+  $('lxCal').onclick=()=>{
+    if(isNaN(d))return;
+    const f=x=>x.toISOString().replace(/[-:]|\.\d{3}/g,'');
+    window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent($('gKicker').textContent+' - '+people.map(x=>x[0]).join(' و '))
+      +'&dates='+f(d)+'/'+f(new Date(+d+3*3600e3))+'&location='+encodeURIComponent(hall+' '+(inv.address||'')),'_blank');
+  };
+  $('lxShare').onclick=()=>{
+    if(navigator.share) navigator.share({title:document.title,url:location.href}).catch(()=>{});
+    else window.open('https://wa.me/?text='+encodeURIComponent(location.href),'_blank');
+  };
   if(!isNaN(d)){
     $('lxWeekday').textContent=d.toLocaleDateString('ar-EG',{weekday:'long'});
     $('lxDay').textContent=d.getDate();
@@ -310,7 +357,9 @@ window.luxStart=function(inv){
   btn.onclick=()=>running?stop():play();
   ['touchstart','wheel'].forEach(ev=>addEventListener(ev,e=>{if(e.target!==btn&&running)stop()},{passive:true}));
 
+  const auto=setTimeout(()=>$('lxOpen').click(),5000);
   $('lxOpen').onclick=()=>{
+    clearTimeout(auto); if($('guestContent').classList.contains('go'))return;
     window.scrollTo(0,0);
     $('lxCover').classList.add('open'); $('guestContent').classList.add('go'); btn.hidden=false;
     for(let i=0;i<18;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.animationDuration=(8+Math.random()*9)+'s';p.style.animationDelay=(Math.random()*9)+'s';$('lxPetals').append(p)}
@@ -516,6 +565,7 @@ function openOrder(id){
   document.getElementById('adminOrder').hidden=false;
   document.getElementById('approveResult').hidden=true;
   document.getElementById('approveBtn').hidden=false;
+  document.getElementById('musicFile').value='';
   renderOrder();
 }
 function backToList(){
@@ -552,14 +602,27 @@ async function approveOrder(){
     date:o.date,time:o.time,rsvp:o.rsvp,venue:o.venue,address:o.address,map:o.map,
     welcome:o.welcome,program:o.program,music:o.music,clientWa:o.clientWa
   };
+  const file=document.getElementById('musicFile').files[0];
+  if(file && file.size>5*1024*1024){ showToast('ملف الموسيقى أكبر من 5 ميجابايت'); return; }
+  const btn=document.getElementById('approveBtn');
+  btn.disabled=true;
   try{
+    if(file){
+      showToast('جارٍ رفع الموسيقى...');
+      const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
+      const size=700000, n=Math.ceil(data.length/size);
+      for(let i=0;i<n;i++) await setDoc(doc(db,'invitations',currentOrderId,'music',String(i)), {d:data.slice(i*size,(i+1)*size)});
+      inv.musicChunks=n;
+    }
     await setDoc(doc(db,'invitations',currentOrderId), inv);
     await updateDoc(doc(db,'weddingOrders',currentOrderId), {status:'approved'});
   }catch(e){
     console.error(e);
     showToast('تعذّرت الموافقة، حاول مرة أخرى');
+    btn.disabled=false;
     return;
   }
+  btn.disabled=false;
   const invLink=location.origin+location.pathname+'#inv='+currentOrderId;
   document.getElementById('invLink').value=invLink;
   document.getElementById('approveResult').hidden=false;
@@ -616,6 +679,11 @@ async function initGuest(){
   }
   document.getElementById('guestContent').hidden=false;
   window.luxStart(inv);
+  if(inv.musicChunks){
+    Promise.all(Array.from({length:inv.musicChunks},(_,i)=>getDoc(doc(db,'invitations',id,'music',String(i)))))
+      .then(parts=>window.luxMusic(parts.map(x=>x.data().d).join('')))
+      .catch(e=>console.error(e));
+  }
   window._invId=id;
   watchWishes(id);
 }

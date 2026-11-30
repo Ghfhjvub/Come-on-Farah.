@@ -126,6 +126,7 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
 #guestContent .lx-btn[hidden]{display:none}
 #lxSound{position:fixed;z-index:70;bottom:16px;right:16px;width:46px;height:46px;border-radius:50%;border:1px solid #c9a45c;background:#170d10cc;color:#f1d58e;font-size:18px}
 #lxSound[hidden]{display:none}
+#guestContent #lxPlay,#guestContent #lxSound{display:none}
 @keyframes lxUp{from{opacity:0;transform:translateY(45px)}to{opacity:1;transform:none}}
 @keyframes lxZoom{from{transform:scale(1.25)}to{transform:scale(1)}}
 @keyframes lxShine{to{background-position:-220% 0}}
@@ -343,19 +344,25 @@ window.luxStart=function(inv){
     tick(); setInterval(tick,1000);
   } else $('lxDay').textContent=inv.date||'';
 
-  let running=false,last=0,pos=0,raf=0;
+  let running=false,last=0,pos=0,raf=0,done=false,wait=0;
   const btn=$('lxPlay');
   function stop(){running=false;cancelAnimationFrame(raf);btn.textContent='▶'}
   function step(now){
     if(!running)return;
-    pos+=Math.min(now-last,50)*0.045; last=now; window.scrollTo(0,pos);
+    pos+=Math.min(now-last,50)*0.07; last=now; window.scrollTo(0,pos);
     const end=$('lxEnd').getBoundingClientRect();
-    if(end.bottom<=innerHeight-20){stop();return}
+    if(end.bottom<=innerHeight-20){done=true;stop();return}
     raf=requestAnimationFrame(step);
   }
   function play(){stop();running=true;btn.textContent='⏸';pos=window.scrollY;last=performance.now();raf=requestAnimationFrame(step)}
   btn.onclick=()=>running?stop():play();
-  ['touchstart','wheel'].forEach(ev=>addEventListener(ev,e=>{if(e.target!==btn&&running)stop()},{passive:true}));
+  const hold=()=>{ if(running)stop(); clearTimeout(wait); };
+  const resume=()=>{ clearTimeout(wait); wait=setTimeout(()=>{
+    if(!done && $('guestContent').classList.contains('go') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) play();
+  },2500); };
+  addEventListener('touchstart',hold,{passive:true});
+  addEventListener('touchend',resume,{passive:true});
+  addEventListener('wheel',()=>{hold();resume()},{passive:true});
 
   const auto=setTimeout(()=>$('lxOpen').click(),5000);
   $('lxOpen').onclick=()=>{

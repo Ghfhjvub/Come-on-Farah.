@@ -10,7 +10,7 @@
 (function(){
   var h = location.hash || '';
   var mode = 'home';
-  if (h.indexOf('#admin=') === 0) mode = 'admin';
+  if (h === '#admin' || h.indexOf('#admin=') === 0) mode = 'admin';
   else if (h.indexOf('#inv=') === 0) mode = 'guest';
   document.documentElement.setAttribute('data-mode', mode);
 })();
@@ -22,6 +22,8 @@ html[data-mode="home"] #adminView,html[data-mode="home"] #guestView{display:none
 html[data-mode="admin"] #normalSite,html[data-mode="admin"] #guestView{display:none!important}
 html[data-mode="guest"] #normalSite,html[data-mode="guest"] #adminView{display:none!important}
 #adminView,#guestView{display:none}
+html[data-mode="admin"] #adminView{display:flex}
+html[data-mode="guest"] #guestView{display:block}
 .admin-wrap{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px 60px}
 .admin-card{width:100%;max-width:520px;background:#fffdfd;border-radius:28px;padding:30px 26px;box-shadow:var(--shadow);margin-bottom:18px}
 .admin-card h2{margin:0 0 6px;font-size:20px}
@@ -94,6 +96,7 @@ html[data-mode="guest"] #normalSite,html[data-mode="guest"] #adminView{display:n
 <div class="footer">يلا نفرح — لحظاتكم الجميلة تستحق دعوة استثنائية ✨</div>
 </div></main>
 <div class="sticky-pay"><p class="price">سعر الإطلاق <s>10$</s> <b>3$</b> — الدفع عبر بنكك فقط</p><div class="pay-actions" style="grid-template-columns:1fr"><button class="bankak" onclick="submitOrder('بنكك — بنك الخرطوم')">🇸🇩 الدفع عبر بنكك وإرسال الطلب</button></div></div><div class="toast" id="toast"></div>
+<div style="text-align:center;padding:8px 0 24px"><button type="button" onclick="location.hash='admin';location.reload()" style="background:none;border:1px solid #d9c3ca;border-radius:999px;padding:8px 22px;color:#8a7279;font:inherit;font-size:13px;cursor:pointer">🔒 الإدارة</button></div>
 </div>
 
 <section id="adminView" class="admin-wrap">
@@ -275,7 +278,7 @@ async function submitOrder(payment){
   for(const [id,name] of required){if(!val(id)){document.getElementById(id).focus();showToast('يرجى إدخال '+name+' أولاً');return}}
   if(selectedTemplateKey==='custom'&&!customPhotoDataURL){showToast('يرجى رفع صورتك الخاصة أولاً أو اختيار قالب جاهز');return}
   if(!isFirebaseReady()){ showToast('لوحة التحكم لم تُعد بعد — راجع صاحب الموقع'); return; }
-  const program=[...document.querySelectorAll('.program-row')].map(r=>{const i=r.querySelectorAll('input');return i[1].value.trim()?[i[0].value||'',i[1].value.trim()]:null}).filter(Boolean);
+  const program=[...document.querySelectorAll('.program-row')].map(r=>{const i=r.querySelectorAll('input');return i[1].value.trim()?{t:i[0].value||'',n:i[1].value.trim()}:null}).filter(Boolean);
   const music=document.querySelector('input[name="music"]:checked')?.value||'غير محدد';
   const id=genId();
   const order={
@@ -296,7 +299,7 @@ async function submitOrder(payment){
     ts:Date.now()
   };
   try{
-    await setDoc(doc(db,'orders',id), order);
+    await setDoc(doc(db,'weddingOrders',id), order);
   }catch(e){
     console.error(e);
     showToast('تعذّر إرسال الطلب، حاول مرة أخرى');
@@ -347,7 +350,7 @@ function adminSignOut(){
   document.getElementById('adminPass').value='';
 }
 function watchOrders(){
-  const q=query(collection(db,'orders'), where('status','==','pending'));
+  const q=query(collection(db,'weddingOrders'), where('status','==','pending'));
   onSnapshot(q, snap=>{
     ordersCache={};
     const rows=[];
@@ -382,7 +385,7 @@ function renderOrder(){
   o.map=esc(safeUrl(currentOrder.map));
   const who=o.grad?('🎓 '+o.groom+' '+o.groomFamily):('👨 '+o.groom+' '+o.groomFamily+' &nbsp; 👰 '+o.bride+' '+o.brideFamily);
   let progHtml='';
-  if(o.program&&o.program.length){ progHtml='<div class="odiv"></div><b>برنامج الحفل</b>'+o.program.map(p=>'<div class="oprog">'+esc(p[0])+' — '+esc(p[1])+'</div>').join(''); }
+  if(o.program&&o.program.length){ progHtml='<div class="odiv"></div><b>برنامج الحفل</b>'+o.program.map(p=>'<div class="oprog">'+esc(p.t)+' — '+esc(p.n)+'</div>').join(''); }
   document.getElementById('orderDetails').innerHTML=
     '<div class="odef"><b>القالب</b><span>'+o.tplName+'</span></div>'
     +'<div class="odef"><b>'+(o.grad?'الخريج':'العروسان')+'</b><span>'+who+'</span></div>'
@@ -409,7 +412,7 @@ async function approveOrder(){
   };
   try{
     await setDoc(doc(db,'invitations',currentOrderId), inv);
-    await updateDoc(doc(db,'orders',currentOrderId), {status:'approved'});
+    await updateDoc(doc(db,'weddingOrders',currentOrderId), {status:'approved'});
   }catch(e){
     console.error(e);
     showToast('تعذّرت الموافقة، حاول مرة أخرى');
@@ -463,7 +466,7 @@ async function initGuest(){
   if(safeUrl(inv.map)){const a=document.getElementById('gMapLink');a.href=inv.map;a.hidden=false;}
   if(inv.program&&inv.program.length){
     document.getElementById('gProgramWrap').hidden=false;
-    document.getElementById('gProgram').innerHTML=inv.program.map(p=>'<div class="grow"><span>'+esc(p[0])+'</span><span>'+esc(p[1])+'</span></div>').join('');
+    document.getElementById('gProgram').innerHTML=inv.program.map(p=>'<div class="grow"><span>'+esc(p.t)+'</span><span>'+esc(p.n)+'</span></div>').join('');
   }
   if(inv.clientWa){
     const a=document.getElementById('gWhatsLink');

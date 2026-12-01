@@ -377,6 +377,15 @@ html[data-mode="guest"] #guestView{max-width:520px;margin:0 auto;padding:0}
 </section>
 
 <script>
+// دالة مشتركة: يجب أن تبقى هنا (خارج سكربت module) لتراها المشاهد المتتالية
+function formatTime12h(value){
+  if(!value)return '';
+  const m=String(value).match(/^(\d{1,2}):(\d{2})$/);
+  if(!m)return value;
+  let h=Number(m[1]);const suffix=h<12?'ص':'م';
+  h=h%12||12;
+  return h+':'+m[2]+suffix;
+}
 window.luxMusic=function(src){
   const a=new Audio(src), b=document.getElementById('lxSound'), c=document.getElementById('guestContent');
   a.loop=true; b.hidden=false;
@@ -918,15 +927,6 @@ function sendToClient(){
   const num=digitsOnly(o.clientWa);
   if(num){ window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank'); }
   else { window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank'); }
-}
-
-function formatTime12h(value){
-  if(!value)return '';
-  const m=String(value).match(/^(\d{1,2}):(\d{2})$/);
-  if(!m)return value;
-  let h=Number(m[1]);const suffix=h<12?'ص':'م';
-  h=h%12||12;
-  return h+':'+m[2]+suffix;
 }
 
 // ===== صفحة الدعوة للضيوف (Guest) =====

@@ -726,9 +726,7 @@ function loadPreview(box,data){
 async function previewDraft(){
   if(selectedTemplateKey==='custom'&&!customPhotoDataURL){showToast('يرجى رفع صورتك الخاصة أولاً أو اختيار قالب جاهز');return}
   const grad=document.querySelector('.tab.active')?.dataset.group==='graduation';
-  const music=document.getElementById('musicFile').files[0];
-  const musicSrc=music?URL.createObjectURL(music):'';
-  const box=showPreviewBox(()=>musicSrc&&URL.revokeObjectURL(musicSrc));
+  const box=showPreviewBox();
   const data={
     tplKey:selectedTemplateKey, tplImg:selectedTemplateKey==='custom'?customPhotoDataURL:null,
     grad, occasion:val('occasionText'),
@@ -739,7 +737,7 @@ async function previewDraft(){
     time:val('time')||'19:30', rsvp:val('rsvp'),
     venue:val('venue')||'اسم القاعة', address:val('address'), map:val('map'),
     welcome:val('welcome'), program:readProgram(), clientWa:val('clientWhatsapp'),
-    style:document.getElementById('showStyle').value||'gold', musicSrc
+    style:document.getElementById('showStyle').value||'gold', musicSrc:'', wm:true
   };
   const art=document.getElementById('artFile').files[0];
   try{ if(art) data.art=await shrinkArt(art); else if(window._art) data.art='g:'+window._art; }
@@ -1037,6 +1035,21 @@ function sendToClient(){
   else { window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank'); }
 }
 
+// ===== علامة مائية على معاينة الزبون (غيّر النص من هنا) =====
+function addPreviewWatermark(){
+  const WM_TEXT='معاينة – غير مدفوعة';
+  if(document.getElementById('pvWm'))return;
+  const w=document.createElement('div'); w.id='pvWm';
+  w.style.cssText='position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden';
+  const g=document.createElement('div');
+  g.style.cssText='position:absolute;top:-50%;left:-50%;width:200%;height:200%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:34px 26px;transform:rotate(-28deg);direction:rtl';
+  for(let i=0;i<400;i++){
+    const t=document.createElement('span'); t.textContent=WM_TEXT;
+    t.style.cssText="font:700 20px 'Amiri',serif;color:rgba(40,40,40,.30);text-shadow:0 0 2px rgba(255,255,255,.7);white-space:nowrap";
+    g.append(t);
+  }
+  w.append(g); document.body.append(w);
+}
 // ===== صفحة الدعوة للضيوف (Guest) =====
 async function initGuest(){
   const id=(location.hash||'').slice('#inv='.length);
@@ -1099,7 +1112,7 @@ async function initGuest(){
   }
   document.getElementById('guestContent').hidden=false;
   window.luxStart(inv,!!preview);
-  if(preview){ if(preview.musicSrc) window.luxMusic(preview.musicSrc); }
+  if(preview){ if(preview.wm) addPreviewWatermark(); else if(preview.musicSrc) window.luxMusic(preview.musicSrc); }
   else if(inv.musicChunks){
     Promise.all(Array.from({length:inv.musicChunks},(_,i)=>getDoc(doc(db,'invitations',id,'music',String(i)))))
       .then(parts=>window.luxMusic(parts.map(x=>x.data().d).join('')))

@@ -316,8 +316,19 @@ body.lx-on .lx-item.lx-sel{outline:3px solid #cf4774;outline-offset:3px;touch-ac
 #payStatus:empty{display:none}
 .pay-no{border:1px solid #d9c3ca;background:none;color:#8a7279}
 @media(max-width:380px){.bank-choice img{height:115px}.pay-box{padding:25px 14px 18px}}
+.admin-home{position:fixed;top:10px;right:10px;z-index:30;padding:9px 16px;font-size:13px;box-shadow:var(--shadow)}
+.sc-prog p{margin:16px 0;font-size:24px;line-height:1.7}
+.lxc-on,.lxc-on *{touch-action:none}
+.lxc-sel{outline:2px dashed #e0245e!important;outline-offset:3px}
+.lxc-bar{position:fixed;left:0;right:0;bottom:0;z-index:999;background:#fffdfdf5;padding:8px 8px 10px;direction:rtl;box-shadow:0 -4px 22px #0005;font-family:Alexandria,Tahoma,sans-serif;color:#71384d}
+.lxc-bar .h{text-align:center;font-size:12px;margin-bottom:4px}
+.lxc-bar .r{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:5px}
+.lxc-bar button{border:1px solid #eadde0;background:#fff;border-radius:10px;min-width:40px;padding:8px 6px;font-size:16px;color:#71384d}
+.lxc-bar .sv{background:#247653;color:#fff;border:0;font-size:13px;font-weight:700;padding:8px 14px}
+.lxc-min .r+.r{display:none}
 </style>
 <section id="adminView" class="admin-wrap">
+  <button type="button" class="pill admin-home" onclick="adminGoHome()">🏠 الصفحة الرئيسية</button>
   <div class="admin-card" id="adminGate">
     <div class="admin-lock">🔒</div>
     <h2 style="text-align:center">لوحة التحكم</h2>
@@ -352,6 +363,12 @@ body.lx-on .lx-item.lx-sel{outline:3px solid #cf4774;outline-offset:3px;touch-ac
     <p class="hint">حرّك أي نص أو زر باللمس لترتيب الشكل الجمالي وللتفريق بين الأسطر. تُحفظ المواضع ويراها كل الزوار.</p>
     <div class="admin-actions"><button class="primary" type="button" onclick="startLayoutEditor()">✏️ تحريك العناصر</button><button class="pill" type="button" onclick="resetLayoutAll()">↺ التصميم الأصلي</button></div>
     <p class="hint" id="layoutStatus" role="status"></p>
+    <div class="odiv"></div>
+    <h3 style="margin:14px 0 8px">🎴 عناصر بطاقة الدعوة</h3>
+    <p class="hint">حرّك الورود والرسمة والنصوص داخل مشاهد الدعوة (المس للتحديد ثم اسحب)، وكبّرها أو دوّرها، ثم احفظ ليراها كل الزوار.</p>
+    <div class="admin-actions"><select id="cardEdStyle" style="flex:1;padding:12px;border:1px solid #e6dadd;border-radius:13px;font:inherit"><option value="navy">كحلي</option><option value="wine">عنابي</option><option value="rose">وردي</option><option value="emerald">زمردي</option><option value="royal">ملكي</option></select><select id="cardEdArt" style="flex:1;padding:12px;border:1px solid #e6dadd;border-radius:13px;font:inherit"><option value="1">رسمة 1</option><option value="2">رسمة 2</option><option value="3">رسمة 3</option><option value="4">رسمة 4</option><option value="5">رسمة 5</option><option value="6">رسمة 6</option><option value="7">رسمة 7</option><option value="8">رسمة 8</option><option value="9">رسمة 9</option></select></div>
+    <div class="admin-actions"><button class="primary" type="button" onclick="startCardEditor()">🎴 تحريك عناصر البطاقة</button><button class="pill" type="button" onclick="resetCardLayout()">↺ التصميم الأصلي</button></div>
+    <p class="hint" id="cardLayoutStatus" role="status"></p>
   </div>
   <div class="admin-card" id="adminOrder" hidden>
     <button class="pill" style="margin-bottom:14px" onclick="backToList()">→ رجوع للقائمة</button>
@@ -485,6 +502,41 @@ window.luxMusic=function(src){
   if(c.classList.contains('go')) start();
   document.addEventListener('visibilitychange',()=>{ if(document.hidden)a.pause(); else if(c.classList.contains('go'))start(); });
 };
+window.__cardEdit=/[?&]cardedit=1/.test(location.search)&&document.documentElement.getAttribute('data-mode')==='guest';
+window.lxCardInit=function(root,scenes,go){
+  const U='min(1vw,4.3px)',map={},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const tag=(el,k,bx,bs)=>{if(!el)return;el.dataset.ck=k;map[k]={el:el,bx:bx||'0px',bs:bs||1,x:0,y:0,s:1,r:0}};
+  const ap=i=>{const e=i.el,d=i.x||i.y||i.s!==1||i.r;e.style.translate=d?'calc('+i.bx+' + '+i.x+' * '+U+') '+i.y+'px':'';e.style.scale=d?i.bs*i.s:'';e.style.rotate=d&&i.r?i.r+'deg':''};
+  tag(root.querySelector('.sc-fl.a'),'fa');tag(root.querySelector('.sc-fl.b'),'fb','0px',-1);tag(root.querySelector('.sc-art'),'art','-50%');
+  scenes.forEach(d=>{[...d.children].forEach((c,i)=>{const k=d.dataset.sn+'.'+i;tag(c,k);if(c.matches('.kin,.sc-row,.sc-prog'))[...c.children].forEach((g,j)=>tag(g,k+'.'+j))})});
+  (window.__cardLayout||[]).forEach(r=>{const i=r&&map[r.k];if(!i)return;i.x=+r.x||0;i.y=+r.y||0;i.s=+r.s||1;i.r=+r.r||0;ap(i)});
+  if(!window.__cardEdit)return;
+  document.body.classList.add('lxc-on');
+  let sel=null,dirty=false,drag=null,ci=0,dragUntil=0;
+  const bar=document.createElement('div');bar.className='lxc-bar';
+  const B=(a,t,c)=>'<button type="button" data-a="'+a+'"'+(c?' class="'+c+'"':'')+'>'+t+'</button>';
+  bar.innerHTML='<div class="h"></div><div class="r">'+B('prev','⏮')+'<b id="lxcN" style="align-self:center"></b>'+B('next','⏭')+B('par','⤴')+B('rst','🧽')+B('tg','👁')+'</div><div class="r">'+B('up','⬆️')+B('down','⬇️')+B('right','➡️')+B('left','⬅️')+B('grow','➕')+B('shrink','➖')+B('rl','⟲')+B('rr','⟳')+'</div><div class="r">'+B('save','💾 حفظ للجميع','sv')+B('exit','✖ خروج')+'</div>';
+  document.body.append(bar);
+  const H=t=>{bar.firstChild.textContent=t},cur=()=>sel&&map[sel.dataset.ck];
+  const select=el=>{if(sel)sel.classList.remove('lxc-sel');sel=el;if(el)el.classList.add('lxc-sel');H(el?'تم التحديد ✅ اسحبه أو استخدم الأزرار':'المس عنصراً (وردة، رسمة، نص) لتحديده')};
+  const show=n=>{ci=cl(n,0,scenes.length-1);go(ci);select(null);bar.querySelector('#lxcN').textContent=(ci+1)+' / '+scenes.length};
+  const pick=e=>{for(const n of document.elementsFromPoint(e.clientX,e.clientY)){if(bar.contains(n))return null;const t=n.closest('[data-ck]');if(t)return t}return null};
+  const nud=f=>{const i=cur();if(!i){H('المس عنصراً لتحديده أولاً');return}f(i);i.x=cl(i.x,-100,100);i.y=cl(i.y,-900,900);i.s=cl(+i.s.toFixed(3),.2,4);ap(i);dirty=true};
+  async function save(){const it=[];for(const k in map){const i=map[k];if(i.x||i.y||i.s!==1||i.r)it.push({k:k,x:Math.round(i.x*10)/10,y:Math.round(i.y),s:Math.round(i.s*1000)/1000,r:Math.round(i.r*10)/10})}
+    H('جارٍ الحفظ...');try{await window.cardLayoutSave(it);dirty=false;H('تم الحفظ ✅ سيراه كل الزوار')}catch(e){console.error(e);H('تعذّر الحفظ ('+(e.code||e.message||'خطأ')+')')}}
+  const A={prev:()=>show(ci-1),next:()=>show(ci+1),tg:()=>bar.classList.toggle('lxc-min'),
+    up:()=>nud(i=>{i.y-=4}),down:()=>nud(i=>{i.y+=4}),right:()=>nud(i=>{i.x+=1}),left:()=>nud(i=>{i.x-=1}),
+    grow:()=>nud(i=>{i.s*=1.06}),shrink:()=>nud(i=>{i.s/=1.06}),rl:()=>nud(i=>{i.r-=3}),rr:()=>nud(i=>{i.r+=3}),
+    rst:()=>nud(i=>{i.x=0;i.y=0;i.r=0;i.s=1}),
+    par:()=>{const p=sel&&sel.parentElement&&sel.parentElement.closest('[data-ck]');if(p)select(p);else H('لا يوجد عنصر أعلى')},
+    save:save,exit:()=>{if(dirty&&!confirm('توجد تغييرات لم تُحفظ. الخروج؟'))return;const b=parent.document.querySelector('#previewBox button');if(b)b.click()}};
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&A[b.dataset.a])A[b.dataset.a]()});
+  document.addEventListener('click',e=>{if(bar.contains(e.target))return;e.preventDefault();e.stopPropagation();if(Date.now()<dragUntil)return;select(pick(e))},true);
+  addEventListener('pointerdown',e=>{if(bar.contains(e.target)||!sel)return;const i=cur();if(!i||pick(e)!==sel)return;drag={x:e.clientX,y:e.clientY,x0:i.x,y0:i.y,i:i,m:false}},true);
+  addEventListener('pointermove',e=>{const d=drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.m&&Math.abs(dx)<4&&Math.abs(dy)<4)return;d.m=true;dirty=true;const u=Math.min(innerWidth*.01,4.3);d.i.x=cl(d.x0+dx/u,-100,100);d.i.y=cl(d.y0+dy,-900,900);ap(d.i)},true);
+  const end=()=>{if(drag&&drag.m)dragUntil=Date.now()+250;drag=null};addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
+  show(0);
+};
 window.lxScenes=function(inv,isPreview){
   const mk=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined&&text!==null)x.textContent=text;return x};
   const style=['navy','wine','rose','emerald','royal'].includes(inv.style)?inv.style:'navy';
@@ -499,24 +551,25 @@ window.lxScenes=function(inv,isPreview){
   const names=inv.grad?n(inv.groom):[n(inv.groom),n(inv.bride)].filter(Boolean).join(' و ');
   const hall=n(document.getElementById('lxHall')?.textContent)||n(inv.venue);
   const scenes=[];
-  const scene=items=>{const d=mk('div','sc-scene');items.filter(Boolean).forEach((x,i)=>{x.style.transitionDelay=i*.25+'s';d.append(x)});stage.append(d);scenes.push(d)};
-  scene([mk('p','sc-big',inv.grad?'الحمد لله الذي بنعمته تتم الصالحات':'بسم الله الرحمن الرحيم'),mk('p','',inv.grad?'بكل الفخر والاعتزاز نشارككم فرحة التخرج':'بكل الحب والفرح نشارككم لحظاتنا الجميلة')]);
+  let sn='';const scene=items=>{const d=mk('div','sc-scene');d.dataset.sn=sn;items.filter(Boolean).forEach((x,i)=>{x.style.transitionDelay=i*.25+'s';d.append(x)});stage.append(d);scenes.push(d)};
+  sn='s0';scene([mk('p','sc-big',inv.grad?'الحمد لله الذي بنعمته تتم الصالحات':'بسم الله الرحمن الرحيم'),mk('p','',inv.grad?'بكل الفخر والاعتزاز نشارككم فرحة التخرج':'بكل الحب والفرح نشارككم لحظاتنا الجميلة')]);
 
   const sides=(inv.grad?[[inv.groomFamily]]:[[inv.groomFamily,inv.groomMother],[inv.brideFamily,inv.brideMother]]).map(g=>g.map(n).filter(Boolean));
   if(sides.some(g=>g.length)){
     const cols=mk('div','kin');cols.dir='rtl';
     sides.forEach(g=>{if(!g.length)return;const c=mk('div');g.forEach(f=>c.append(mk('p','',f)));cols.append(c)});
-    scene([mk('p','','بكل التقدير يتشرف'),cols]);
+    sn='s1';scene([mk('p','','بكل التقدير يتشرف'),cols]);
   }
-  scene([mk('p','','بدعوتكم لحضور'),mk('p','sc-big',n(inv.occasion)||(inv.grad?'حفل تخرج':'حفل زفاف')),mk('p','sc-names',names)]);
+  sn='s2';scene([mk('p','','بدعوتكم لحضور'),mk('p','sc-big',n(inv.occasion)||(inv.grad?'حفل تخرج':'حفل زفاف')),mk('p','sc-names',names)]);
   const row=mk('div','sc-row');
   [['📅',n(inv.date)||'يحدد لاحقاً'],['🕒',formatTime12h(inv.time)||'يحدد لاحقاً'],['📍',hall+(inv.address?' - '+inv.address:'')]].forEach(([ic,t])=>{const c=mk('div');c.append(mk('b','',ic),mk('span','',t));row.append(c)});
-  scene([mk('p','','وذلك بمشيئة الله تعالى'),row]);
+  sn='s3';scene([mk('p','','وذلك بمشيئة الله تعالى'),row]);
   if(n(inv.venue)||n(inv.address)){
-    scene([mk('p','sc-big','المكان'),mk('p','',hall),mk('p','',n(inv.address))]);
+    sn='s4';scene([mk('p','sc-big','المكان'),mk('p','',hall),mk('p','',n(inv.address))]);
   }
+  if(inv.program&&inv.program.length){const pr=mk('div','sc-prog');inv.program.forEach(p=>pr.append(mk('p','',(formatTime12h(p.t)+' • '+n(p.n)).replace(/^ • /,''))));sn='sp';scene([mk('p','sc-big','برنامج المناسبة'),pr])}
   const welcomeText=n(window.lxWelcome?window.lxWelcome(inv):inv.welcome)||(inv.grad?window.GRAD_WELCOME:window.WEDDING_WELCOME);
-  scene([mk('p','sc-big',inv.grad?'حضوركم يُتمّ فرحة التخرج':'حضوركم يُتمّ فرحتنا'),mk('p','',welcomeText)]);
+  sn='s5';scene([mk('p','sc-big',inv.grad?'حضوركم يُتمّ فرحة التخرج':'حضوركم يُتمّ فرحتنا'),mk('p','',welcomeText)]);
   let timer=null,index=0,paused=false;
   const paint=()=>{
     scenes.forEach((x,k)=>x.classList.toggle('on',k===index));
@@ -524,7 +577,7 @@ window.lxScenes=function(inv,isPreview){
   };
   const stop=()=>{if(timer)clearTimeout(timer);timer=null};
   // الانتقال بين المشاهد تلقائياً دون أزرار التالي والسابق أو الإيقاف المؤقت
-  const schedule=()=>{stop();if(index<scenes.length-1)timer=setTimeout(()=>{index++;paint();schedule()},6500)};
+  const schedule=()=>{stop();if(window.__cardEdit)return;if(index<scenes.length-1)timer=setTimeout(()=>{index++;paint();schedule()},6500)};
   const go=i=>{stop();index=Math.max(0,Math.min(scenes.length-1,i));paint();schedule()};
   if(!isPreview){
     const actions=mk('div','sc-actions');
@@ -536,6 +589,7 @@ window.lxScenes=function(inv,isPreview){
   }
   document.getElementById('guestContent').append(root);
   paint();setTimeout(()=>{if(root.isConnected) schedule()},500);
+  window.lxCardInit(root,scenes,go);
 };
 window.lxTheme=function(inv){
   const art=inv.art||'', key=art.startsWith('g:')?+art.slice(2):0;
@@ -1253,6 +1307,29 @@ function addPreviewWatermark(){
   w.append(g); document.body.append(w);
 }
 // ===== صفحة الدعوة للضيوف (Guest) =====
+window.cardLayoutSave=async function(items){
+  if(auth&&auth.authStateReady)await auth.authStateReady();
+  if(!auth||!auth.currentUser)throw new Error('سجّل دخول الإدارة أولاً');
+  await setDoc(doc(db,'siteSettings','layout'),{card:items,cardUpdatedAt:Date.now()},{merge:true});
+  window.__cardLayout=items;try{localStorage.setItem('cardLayout',JSON.stringify(items))}catch(e){}
+};
+async function cardLayoutLoad(){
+  try{const c=JSON.parse(localStorage.getItem('cardLayout')||'null');if(Array.isArray(c))window.__cardLayout=c}catch(e){}
+  try{const sn=await getDoc(doc(db,'siteSettings','layout'));if(sn.exists()&&Array.isArray(sn.data().card)){window.__cardLayout=sn.data().card;try{localStorage.setItem('cardLayout',JSON.stringify(sn.data().card))}catch(e){}}}catch(e){console.warn('card layout',e)}
+}
+function startCardEditor(){
+  const st=document.getElementById('cardLayoutStatus');
+  if(!auth||!auth.currentUser){st.textContent='سجّل دخول الإدارة أولاً.';return}
+  window.__preview={grad:false,occasion:'حفل زفاف',groom:'أحمد',bride:'سارة',groomFamily:'أسرة محمد',brideFamily:'أسرة علي',groomMother:'',brideMother:'',date:new Date(Date.now()+30*864e5).toISOString().slice(0,10),time:'20:00',venue:'قاعة المدينة',address:'الخرطوم',welcome:'',program:[{t:'19:30',n:'استقبال الضيوف'},{t:'20:30',n:'الزفة'},{t:'21:30',n:'العشاء'}],tplKey:'',musicSrc:'',style:document.getElementById('cardEdStyle').value,art:'g:'+document.getElementById('cardEdArt').value};
+  const box=showPreviewBox();
+  const f=document.createElement('iframe');f.src=location.pathname+'?preview=1&cardedit=1#inv=preview';f.allow='autoplay';f.style.cssText='flex:1;width:100%;border:0';box.append(f);
+}
+async function resetCardLayout(){
+  const st=document.getElementById('cardLayoutStatus');
+  if(!confirm('إرجاع عناصر البطاقة إلى مواضعها الأصلية؟'))return;
+  try{await window.cardLayoutSave([]);st.textContent='تمت إعادة التصميم الأصلي ✅'}catch(e){console.error(e);st.textContent='تعذّر الحفظ ('+(e.code||e.message||'خطأ')+')'}
+}
+function adminGoHome(){history.replaceState(null,'',location.pathname+location.search);location.reload()}
 async function initGuest(){
   const id=(location.hash||'').slice('#inv='.length);
   const preview=id==='preview' && window.parent!==window ? window.parent.__preview : null;
@@ -1313,7 +1390,9 @@ async function initGuest(){
     document.getElementById('gRsvpBtns').hidden=false;
   }
   document.getElementById('guestContent').hidden=false;
+  await cardLayoutLoad();
   window.luxStart(inv,!!preview);
+  if(window.__cardEdit)document.getElementById('lxOpen').click();
   if(preview){ if(preview.wm) addPreviewWatermark(); else if(preview.musicSrc) window.luxMusic(preview.musicSrc); }
   else if(inv.musicChunks){
     Promise.all(Array.from({length:inv.musicChunks},(_,i)=>getDoc(doc(db,'invitations',id,'music',String(i)))))
@@ -1457,7 +1536,7 @@ async function lxSave(){
   lxItems.forEach((it,k)=>{if(it.x||it.y)items.push({k,x:Math.round(it.x*10)/10,y:Math.round(it.y)});});
   lxHint('جارٍ الحفظ...');
   try{
-    await setDoc(doc(db,'siteSettings','layout'),{items,updatedAt:Date.now()});
+    await setDoc(doc(db,'siteSettings','layout'),{items,updatedAt:Date.now()},{merge:true});
     try{localStorage.setItem('lxLayout',JSON.stringify(items));}catch(e){}
     lxDirty=false; lxHint('تم الحفظ ✅ سيراه كل الزوار');
   }catch(e){
@@ -1541,7 +1620,7 @@ async function resetLayoutAll(){
   if(!auth?.currentUser){st.textContent='سجّل دخول الإدارة أولاً.';return;}
   if(!confirm('إرجاع كل العناصر إلى مواضعها الأصلية؟'))return;
   try{
-    await setDoc(doc(db,'siteSettings','layout'),{items:[],updatedAt:Date.now()});
+    await setDoc(doc(db,'siteSettings','layout'),{items:[],updatedAt:Date.now()},{merge:true});
     try{localStorage.removeItem('lxLayout');}catch(e){}
     st.textContent='تمت إعادة التصميم الأصلي ✅';
   }catch(e){
@@ -1563,5 +1642,5 @@ async function resetLayoutAll(){
   });
 })();
 
-Object.assign(window, {startLayoutEditor, resetLayoutAll, previewDraft, clearDraft, openBuilder, goHome, handleCustomPhoto, addProgram, removeProgram, submitOrder, checkAdminPass, adminSignOut, openOrder, backToList, approveOrder, previewOrder, hideOrder, copyInvLink, sendToClient, addWish, openPaymentModal, selectPaymentBank, copyPaymentAccount, confirmSelectedPayment, savePaymentSettings});
+Object.assign(window, {startCardEditor, resetCardLayout, adminGoHome, startLayoutEditor, resetLayoutAll, previewDraft, clearDraft, openBuilder, goHome, handleCustomPhoto, addProgram, removeProgram, submitOrder, checkAdminPass, adminSignOut, openOrder, backToList, approveOrder, previewOrder, hideOrder, copyInvLink, sendToClient, addWish, openPaymentModal, selectPaymentBank, copyPaymentAccount, confirmSelectedPayment, savePaymentSettings});
 </script></body></html>

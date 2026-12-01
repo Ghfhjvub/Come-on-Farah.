@@ -429,24 +429,19 @@ window.lxScenes=function(inv,isPreview){
   const progress=mk('div','sc-progress');
   scenes.forEach(()=>progress.append(mk('i')));
   root.append(progress);
-  const controls=mk('div','sc-controls');
-  const prev=mk('button','','السابق'), pause=mk('button','','إيقاف مؤقت'), next=mk('button','','التالي');
-  controls.append(prev,pause,next);root.append(controls);
   const paint=()=>{
     scenes.forEach((x,k)=>x.classList.toggle('on',k===index));
     [...progress.children].forEach((x,k)=>x.classList.toggle('active',k<=index));
-    prev.disabled=index===0;next.disabled=index===scenes.length-1;
   };
   const stop=()=>{if(timer)clearTimeout(timer);timer=null};
-  const schedule=()=>{stop();if(!paused&&index<scenes.length-1)timer=setTimeout(()=>{index++;paint();schedule()},6500)};
+  // الانتقال بين المشاهد تلقائياً دون أزرار التالي والسابق أو الإيقاف المؤقت
+  const schedule=()=>{stop();if(index<scenes.length-1)timer=setTimeout(()=>{index++;paint();schedule()},6500)};
   const go=i=>{stop();index=Math.max(0,Math.min(scenes.length-1,i));paint();schedule()};
-  prev.onclick=()=>go(index-1);next.onclick=()=>go(index+1);
-  pause.onclick=()=>{paused=!paused;pause.textContent=paused?'متابعة العرض':'إيقاف مؤقت';if(paused)stop();else schedule()};
   if(!isPreview){
     const actions=mk('div','sc-actions');
     const again=mk('button','sc-btn','↻ إعادة العرض');
     const more=mk('button','sc-btn','التفاصيل ودفتر التهاني');
-    again.onclick=()=>{paused=false;pause.textContent='إيقاف مؤقت';go(0)};
+    again.onclick=()=>go(0);
     more.onclick=()=>{stop();root.remove();window.scrollTo({top:0,behavior:'smooth'})};
     actions.append(more,again);stage.append(actions);
   }
@@ -551,7 +546,14 @@ window.luxStart=function(inv,isPreview){
     for(let i=0;i<18;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.animationDuration=(8+Math.random()*9)+'s';p.style.animationDelay=(Math.random()*9)+'s';$('lxPetals').append(p)}
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
     document.querySelectorAll('.lx-rv').forEach(el=>io.observe(el));
-    if(['navy','wine','rose','emerald','royal'].includes(inv.style)){done=true;window.lxScenes(inv,isPreview)} else setTimeout(play,4500);
+    const sceneStyle=String(inv.style||'').trim().toLowerCase();
+    if(['navy','wine','rose','emerald','royal'].includes(sceneStyle)){
+      inv.style=sceneStyle;
+      done=true;
+      window.lxScenes(inv,isPreview);
+    } else {
+      setTimeout(play,4500);
+    }
   };
 };
 </script>
@@ -874,7 +876,8 @@ async function approveOrder(){
     grad:o.grad,occasion:o.occasion||(o.grad?'حفل تخرج':'حفل زفاف'),groom:o.groom,groomFamily:o.groomFamily,bride:o.bride,brideFamily:o.brideFamily,
     groomMother:o.groomMother||'',brideMother:o.brideMother||'',
     date:o.date,time:o.time,rsvp:o.rsvp,venue:o.venue,address:o.address,map:o.map,
-    welcome:o.welcome,program:o.program,music:o.music,clientWa:o.clientWa
+    welcome:o.welcome,program:o.program,music:o.music,clientWa:o.clientWa,
+    style:o.style||'gold'
   };
   const btn=document.getElementById('approveBtn');
   btn.disabled=true;
@@ -937,6 +940,17 @@ async function initGuest(){
     if(snap.exists()) inv=snap.data();
   }catch(e){ console.error(e); }
   if(!inv){ document.getElementById('guestInvalid').hidden=false; return; }
+  // استرجاع طريقة العرض من الطلب الأصلي للدعوات القديمة التي لم تحفظ style داخل وثيقة الدعوة
+  if(!inv.style){
+    try{
+      const orderSnap=await getDoc(doc(db,'weddingOrders',id));
+      if(orderSnap.exists()) inv.style=orderSnap.data().style||'navy';
+      else inv.style='navy';
+    }catch(e){
+      console.warn('تعذر استرجاع طريقة عرض الدعوة:',e);
+      inv.style='navy';
+    }
+  }
   const TEMPLATES={};
   document.querySelectorAll('#templateCards .template[data-key]').forEach(btn=>{
     const img=btn.querySelector('img');

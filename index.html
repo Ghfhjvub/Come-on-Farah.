@@ -448,21 +448,14 @@ window.lxScenes=function(inv,isPreview){
   const row=mk('div','sc-row');
   [['📅',n(inv.date)||'يحدد لاحقاً'],['🕒',formatTime12h(inv.time)||'يحدد لاحقاً'],['📍',hall+(inv.address?' - '+inv.address:'')]].forEach(([ic,t])=>{const c=mk('div');c.append(mk('b','',ic),mk('span','',t));row.append(c)});
   scene([mk('p','','وذلك بمشيئة الله تعالى'),row]);
-  if(Array.isArray(inv.program)&&inv.program.some(p=>p&&p.n)){
-    const list=mk('div','sc-program');
-    inv.program.filter(p=>p&&p.n).forEach(p=>{const line=mk('p','','');line.textContent=(formatTime12h(p.t)||'')+'  •  '+p.n;list.append(line)});
-    scene([mk('p','sc-big','برنامج المناسبة'),list]);
-  }
   if(n(inv.venue)||n(inv.address)){
-    scene([mk('p','sc-big','المكان'),mk('p','',hall),mk('p','',n(inv.address)),mk('p','',n(inv.map)?'يسعدنا لقاؤكم ومشاركتكم فرحتنا':'')]);
+    scene([mk('p','sc-big','المكان'),mk('p','',hall),mk('p','',n(inv.address))]);
   }
+  const welcomeText=n(inv.welcome)||'يسعدنا ويشرفنا حضوركم ومشاركتكم أجمل لحظات عمرنا. وجودكم بيننا هو أجمل هدية في هذا اليوم المميز.';
+  scene([mk('p','sc-big','حضوركم يُتمّ فرحتنا'),mk('p','',welcomeText)]);
   let timer=null,index=0,paused=false;
-  const progress=mk('div','sc-progress');
-  scenes.forEach(()=>progress.append(mk('i')));
-  root.append(progress);
   const paint=()=>{
     scenes.forEach((x,k)=>x.classList.toggle('on',k===index));
-    [...progress.children].forEach((x,k)=>x.classList.toggle('active',k<=index));
     root.querySelector('.sc-actions')?.classList.toggle('show',index===scenes.length-1);
   };
   const stop=()=>{if(timer)clearTimeout(timer);timer=null};

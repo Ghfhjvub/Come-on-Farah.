@@ -940,16 +940,25 @@ async function initGuest(){
     if(snap.exists()) inv=snap.data();
   }catch(e){ console.error(e); }
   if(!inv){ document.getElementById('guestInvalid').hidden=false; return; }
-  // استرجاع طريقة العرض من الطلب الأصلي للدعوات القديمة التي لم تحفظ style داخل وثيقة الدعوة
-  if(!inv.style){
-    try{
-      const orderSnap=await getDoc(doc(db,'weddingOrders',id));
-      if(orderSnap.exists()) inv.style=orderSnap.data().style||'navy';
-      else inv.style='navy';
-    }catch(e){
-      console.warn('تعذر استرجاع طريقة عرض الدعوة:',e);
-      inv.style='navy';
+  // مزامنة طريقة العرض دائماً من الطلب الأصلي؛ فقد تحتوي وثيقة الدعوة القديمة على gold
+  // رغم أن العميل اختار المشاهد المتتالية في الطلب.
+  try{
+    const orderSnap=await getDoc(doc(db,'weddingOrders',id));
+    const orderStyle=orderSnap.exists()
+      ? String(orderSnap.data().style||'').trim().toLowerCase()
+      : '';
+    const savedStyle=String(inv.style||'').trim().toLowerCase();
+    const sceneStyles=['navy','wine','rose','emerald','royal'];
+    if(sceneStyles.includes(orderStyle)){
+      inv.style=orderStyle;
+    }else if(sceneStyles.includes(savedStyle)){
+      inv.style=savedStyle;
+    }else{
+      inv.style='gold';
     }
+  }catch(e){
+    console.warn('تعذر مزامنة طريقة عرض الدعوة:',e);
+    inv.style=String(inv.style||'').trim().toLowerCase();
   }
   const TEMPLATES={};
   document.querySelectorAll('#templateCards .template[data-key]').forEach(btn=>{

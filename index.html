@@ -326,6 +326,7 @@ body.lx-on .lx-item.lx-sel{outline:3px solid #cf4774;outline-offset:3px;touch-ac
 .lxc-bar button{border:1px solid #eadde0;background:#fff;border-radius:10px;min-width:40px;padding:8px 6px;font-size:16px;color:#71384d}
 .lxc-bar .sv{background:#247653;color:#fff;border:0;font-size:13px;font-weight:700;padding:8px 14px}
 .lxc-min .r+.r{display:none}
+.ost{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.ost div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;font-size:12px;color:var(--muted)}.ost b{display:block;font-size:22px;color:var(--pink)}
 </style>
 <section id="adminView" class="admin-wrap">
   <button type="button" class="pill admin-home" onclick="adminGoHome()">🏠 الصفحة الرئيسية</button>
@@ -343,6 +344,8 @@ body.lx-on .lx-item.lx-sel{outline:3px solid #cf4774;outline-offset:3px;touch-ac
       <h2 style="margin:0">📋 كل الطلبات</h2>
       <button class="pill" style="padding:8px 16px;font-size:13px" onclick="adminSignOut()">خروج</button>
     </div>
+    <div class="ost" id="ordersStats"></div>
+    <input id="ordersSearch" type="search" placeholder="🔍 ابحث بالاسم أو القاعة" oninput="renderOrders()" style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:12px;border:1px solid #e6dadd;border-radius:13px">
     <div id="ordersList"></div>
     <p class="admin-sub" id="ordersEmpty" hidden>لا توجد طلبات حاليًا ✨</p>
     <div class="odiv"></div>
@@ -374,6 +377,7 @@ body.lx-on .lx-item.lx-sel{outline:3px solid #cf4774;outline-offset:3px;touch-ac
     <button class="pill" style="margin-bottom:14px" onclick="backToList()">→ رجوع للقائمة</button>
     <h2>📋 مراجعة الطلب</h2>
     <div id="orderDetails"></div>
+    <div class="hint" id="rsvpSummary" style="margin:10px 0"></div>
     <button type="button" class="pill" style="width:100%;margin:10px 0;padding:14px;font-weight:700" onclick="previewOrder()">👁️ معاينة الدعوة</button>
     <button class="primary" id="approveBtn" onclick="approveOrder()">✅ الموافقة وإنشاء رابط الدعوة</button>
     <button type="button" class="pill" style="width:100%;margin:10px 0;padding:12px" onclick="hideOrder()">🗑️ حذف من القائمة فقط</button>
@@ -383,6 +387,7 @@ body.lx-on .lx-item.lx-sel{outline:3px solid #cf4774;outline-offset:3px;touch-ac
       <input type="text" id="invLink" readonly onclick="this.select()">
       <div class="admin-actions">
         <button class="secondary" onclick="copyInvLink()">📋 نسخ الرابط</button>
+        <button class="pill" type="button" onclick="showInvQr()">📱 رمز QR</button>
         <button class="bankak" id="sendClientBtn" onclick="sendToClient()">📲 إرسال للعميل</button>
       </div>
     </div>
@@ -507,15 +512,19 @@ window.lxCardInit=function(root,scenes,go){
   const U='min(1vw,4.3px)',map={},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   const tag=(el,k,bx,bs)=>{if(!el)return;el.dataset.ck=k;map[k]={el:el,bx:bx||'0px',bs:bs||1,x:0,y:0,s:1,r:0}};
   const ap=i=>{const e=i.el,d=i.x||i.y||i.s!==1||i.r;e.style.translate=d?'calc('+i.bx+' + '+i.x+' * '+U+') '+i.y+'px':'';e.style.scale=d?i.bs*i.s:'';e.style.rotate=d&&i.r?i.r+'deg':''};
+  const splitKeys=new Set();
+  const split=el=>{const k=el.dataset.ck;if(!k||el.dataset.sp||el.children.length)return false;const w=el.textContent.trim().split(/\s+/);if(w.length<2)return false;el.dataset.sp=el.textContent;el.textContent='';w.forEach((x,j)=>{const sp=document.createElement('span');sp.textContent=x;sp.style.display='inline-block';el.append(sp);if(j<w.length-1)el.append(' ');tag(sp,k+'.w'+j)});splitKeys.add(k);return true};
+  const join=el=>{const k=el.dataset.ck;if(!k||!splitKeys.has(k))return false;Object.keys(map).forEach(x=>{if(x.indexOf(k+'.w')===0)delete map[x]});el.textContent=el.dataset.sp;delete el.dataset.sp;splitKeys.delete(k);return true};
   tag(root.querySelector('.sc-fl.a'),'fa');tag(root.querySelector('.sc-fl.b'),'fb','0px',-1);tag(root.querySelector('.sc-art'),'art','-50%');
   scenes.forEach(d=>{[...d.children].forEach((c,i)=>{const k=d.dataset.sn+'.'+i;tag(c,k);if(c.matches('.kin,.sc-row,.sc-prog'))[...c.children].forEach((g,j)=>tag(g,k+'.'+j))})});
-  (window.__cardLayout||[]).forEach(r=>{const i=r&&map[r.k];if(!i)return;i.x=+r.x||0;i.y=+r.y||0;i.s=+r.s||1;i.r=+r.r||0;ap(i)});
+  (window.__cardLayout||[]).forEach(r=>{if(r&&r.w&&map[r.k])split(map[r.k].el)});
+  (window.__cardLayout||[]).forEach(r=>{const i=r&&map[r.k];if(!i||r.w)return;i.x=+r.x||0;i.y=+r.y||0;i.s=+r.s||1;i.r=+r.r||0;ap(i)});
   if(!window.__cardEdit)return;
   document.body.classList.add('lxc-on');
   let sel=null,dirty=false,drag=null,ci=0,dragUntil=0;
   const bar=document.createElement('div');bar.className='lxc-bar';
   const B=(a,t,c)=>'<button type="button" data-a="'+a+'"'+(c?' class="'+c+'"':'')+'>'+t+'</button>';
-  bar.innerHTML='<div class="h"></div><div class="r">'+B('prev','⏮')+'<b id="lxcN" style="align-self:center"></b>'+B('next','⏭')+B('par','⤴')+B('rst','🧽')+B('tg','👁')+'</div><div class="r">'+B('up','⬆️')+B('down','⬇️')+B('right','➡️')+B('left','⬅️')+B('grow','➕')+B('shrink','➖')+B('rl','⟲')+B('rr','⟳')+'</div><div class="r">'+B('save','💾 حفظ للجميع','sv')+B('exit','✖ خروج')+'</div>';
+  bar.innerHTML='<div class="h"></div><div class="r">'+B('prev','⏮')+'<b id="lxcN" dir="ltr" style="align-self:center"></b>'+B('next','⏭')+B('par','⤴')+B('split','✂️')+B('join','🔗')+B('rst','🧽')+B('tg','👁')+'</div><div class="r">'+B('up','⬆️')+B('down','⬇️')+B('right','➡️')+B('left','⬅️')+B('grow','➕')+B('shrink','➖')+B('rl','⟲')+B('rr','⟳')+'</div><div class="r">'+B('save','💾 حفظ للجميع','sv')+B('exit','✖ خروج')+'</div>';
   document.body.append(bar);
   const H=t=>{bar.firstChild.textContent=t},cur=()=>sel&&map[sel.dataset.ck];
   const select=el=>{if(sel)sel.classList.remove('lxc-sel');sel=el;if(el)el.classList.add('lxc-sel');H(el?'تم التحديد ✅ اسحبه أو استخدم الأزرار':'المس عنصراً (وردة، رسمة، نص) لتحديده')};
@@ -523,11 +532,13 @@ window.lxCardInit=function(root,scenes,go){
   const pick=e=>{for(const n of document.elementsFromPoint(e.clientX,e.clientY)){if(bar.contains(n))return null;const t=n.closest('[data-ck]');if(t)return t}return null};
   const nud=f=>{const i=cur();if(!i){H('المس عنصراً لتحديده أولاً');return}f(i);i.x=cl(i.x,-100,100);i.y=cl(i.y,-900,900);i.s=cl(+i.s.toFixed(3),.2,4);ap(i);dirty=true};
   async function save(){const it=[];for(const k in map){const i=map[k];if(i.x||i.y||i.s!==1||i.r)it.push({k:k,x:Math.round(i.x*10)/10,y:Math.round(i.y),s:Math.round(i.s*1000)/1000,r:Math.round(i.r*10)/10})}
-    H('جارٍ الحفظ...');try{await window.cardLayoutSave(it);dirty=false;H('تم الحفظ ✅ سيراه كل الزوار')}catch(e){console.error(e);H('تعذّر الحفظ ('+(e.code||e.message||'خطأ')+')')}}
+    splitKeys.forEach(k=>it.push({k:k,w:1}));H('جارٍ الحفظ...');try{await window.cardLayoutSave(it);dirty=false;H('تم الحفظ ✅ سيراه كل الزوار')}catch(e){console.error(e);H('تعذّر الحفظ ('+(e.code||e.message||'خطأ')+')')}}
   const A={prev:()=>show(ci-1),next:()=>show(ci+1),tg:()=>bar.classList.toggle('lxc-min'),
     up:()=>nud(i=>{i.y-=4}),down:()=>nud(i=>{i.y+=4}),right:()=>nud(i=>{i.x+=1}),left:()=>nud(i=>{i.x-=1}),
     grow:()=>nud(i=>{i.s*=1.06}),shrink:()=>nud(i=>{i.s/=1.06}),rl:()=>nud(i=>{i.r-=3}),rr:()=>nud(i=>{i.r+=3}),
     rst:()=>nud(i=>{i.x=0;i.y=0;i.r=0;i.s=1}),
+    split:()=>{const el=sel;if(!el){H('حدّد نصاً أولاً');return}if(split(el)){select(null);dirty=true;H('تم فصل الكلمات ✂️ المس كل كلمة لتحريكها')}else H('لا يمكن فصل هذا العنصر (كلمة واحدة أو عنصر مركب)')},
+    join:()=>{const el=sel&&sel.closest('[data-sp]');if(el&&join(el)){select(null);dirty=true;H('تم دمج الكلمات 🔗')}else H('حدّد نصاً مفصولاً أو إحدى كلماته أولاً')},
     par:()=>{const p=sel&&sel.parentElement&&sel.parentElement.closest('[data-ck]');if(p)select(p);else H('لا يوجد عنصر أعلى')},
     save:save,exit:()=>{if(dirty&&!confirm('توجد تغييرات لم تُحفظ. الخروج؟'))return;const b=parent.document.querySelector('#previewBox button');if(b)b.click()}};
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&A[b.dataset.a])A[b.dataset.a]()});
@@ -1151,19 +1162,28 @@ function watchOrders(){
     const rows=[];
     snap.forEach(d=>{ ordersCache[d.id]=d.data(); if(!d.data().hidden) rows.push([d.id,d.data()]); });
     rows.sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
+    window.ordersRows=rows; renderOrders();
+  }, err=>{ console.error(err); });
+}
+function renderOrders(){
+  const all=window.ordersRows||[];
+  const q=(document.getElementById('ordersSearch')?.value||'').trim().toLowerCase();
+  const ap=all.filter(r=>r[1].status==='approved').length;
+  document.getElementById('ordersStats').innerHTML='<div><b>'+all.length+'</b>كل الطلبات</div><div><b>'+(all.length-ap)+'</b>🕓 جديد</div><div><b>'+ap+'</b>✅ موافق عليها</div>';
+  const rows=q?all.filter(([id,o])=>[o.groom,o.bride,o.venue,o.date].join(' ').toLowerCase().includes(q)):all;
     const list=document.getElementById('ordersList');
-    const empty=document.getElementById('ordersEmpty');
+  const empty=document.getElementById('ordersEmpty');
     if(!rows.length){ list.innerHTML=''; empty.hidden=false; return; }
-    empty.hidden=true;
+  empty.hidden=true;
     list.innerHTML=rows.map(([id,o])=>{
       const who=o.grad?('🎓 '+o.groom):('👨‍❤️‍👰 '+o.groom+' و '+o.bride);
       return '<button class="order-row" onclick="openOrder(\''+esc(id.replace(/[^A-Za-z0-9_-]/g,''))+'\')"><strong>'+esc(who)+'</strong><small>'+(o.status==='approved'?'✅ تمت الموافقة':'🕓 جديد')+' · '+esc(o.date)+' · '+esc(o.venue)+'</small></button>';
     }).join('');
-  }, err=>{ console.error(err); });
 }
 function openOrder(id){
   currentOrderId=id;
   currentOrder=ordersCache[id];
+  loadRsvpSummary(id);
   if(!currentOrder)return;
   document.getElementById('adminList').hidden=true;
   document.getElementById('adminOrder').hidden=false;
@@ -1388,6 +1408,7 @@ async function initGuest(){
     document.getElementById('gYes').href=reply('السلام عليكم، سأحضر بإذن الله');
     document.getElementById('gNo').href=reply('السلام عليكم، أعتذر عن الحضور وألف مبروك');
     document.getElementById('gRsvpBtns').hidden=false;
+    document.getElementById('gYes').onclick=()=>recordRsvp(true);document.getElementById('gNo').onclick=()=>recordRsvp(false);
   }
   document.getElementById('guestContent').hidden=false;
   await cardLayoutLoad();
@@ -1401,6 +1422,26 @@ async function initGuest(){
   }
   window._invId=id;
   if(!preview) watchWishes(id);
+}
+async function loadRsvpSummary(id){
+  const el=document.getElementById('rsvpSummary'); el.textContent='';
+  if(!ordersCache[id]||ordersCache[id].status!=='approved')return;
+  try{
+    const sn=await getDocs(collection(db,'invitations',id,'wishes'));
+    let yes=0,ppl=0,no=0,w=0;
+    sn.forEach(d=>{const m=String(d.data().msg||'');if(m.startsWith('✅ سأحضر')){yes++;ppl+=+((m.match(/عدد الحضور: (\d+)/)||[0,1])[1])}else if(m.startsWith('🙏 أعتذر'))no++;else w++});
+    if(currentOrderId===id)el.innerHTML='📊 <b>ردود الحضور:</b> ✅ '+yes+' سيحضرون ('+ppl+' شخصاً) · 🙏 '+no+' اعتذار · 💌 '+w+' تهنئة';
+  }catch(e){console.warn(e)}
+}
+async function recordRsvp(yes){
+  const id=window._invId; if(!id||id==='preview')return;
+  const name=(prompt('اكتب اسمك:')||'').trim(); if(!name)return;
+  let n=1; if(yes){n=Math.max(1,Math.min(20,parseInt(prompt('كم عدد الحضور معك (شاملاً نفسك)؟','1'),10)||1))}
+  try{await addDoc(collection(db,'invitations',id,'wishes'),{name:name,msg:yes?'✅ سأحضر بإذن الله — عدد الحضور: '+n:'🙏 أعتذر عن الحضور',ts:serverTimestamp()})}catch(e){console.error(e)}
+}
+function showInvQr(){
+  const u=document.getElementById('invLink').value; if(!u)return;
+  window.open('https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=24&data='+encodeURIComponent(u),'_blank');
 }
 function watchWishes(id){
   const q=query(collection(db,'invitations',id,'wishes'), orderBy('ts','asc'));
@@ -1642,5 +1683,5 @@ async function resetLayoutAll(){
   });
 })();
 
-Object.assign(window, {startCardEditor, resetCardLayout, adminGoHome, startLayoutEditor, resetLayoutAll, previewDraft, clearDraft, openBuilder, goHome, handleCustomPhoto, addProgram, removeProgram, submitOrder, checkAdminPass, adminSignOut, openOrder, backToList, approveOrder, previewOrder, hideOrder, copyInvLink, sendToClient, addWish, openPaymentModal, selectPaymentBank, copyPaymentAccount, confirmSelectedPayment, savePaymentSettings});
+Object.assign(window, {renderOrders, showInvQr, startCardEditor, resetCardLayout, adminGoHome, startLayoutEditor, resetLayoutAll, previewDraft, clearDraft, openBuilder, goHome, handleCustomPhoto, addProgram, removeProgram, submitOrder, checkAdminPass, adminSignOut, openOrder, backToList, approveOrder, previewOrder, hideOrder, copyInvLink, sendToClient, addWish, openPaymentModal, selectPaymentBank, copyPaymentAccount, confirmSelectedPayment, savePaymentSettings});
 </script></body></html>

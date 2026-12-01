@@ -321,6 +321,19 @@ body.builder-open .home-extra{display:none}
     </div>
     <div id="ordersList"></div>
     <p class="admin-sub" id="ordersEmpty" hidden>لا توجد طلبات حاليًا ✨</p>
+    <div class="odiv"></div>
+    <h3 style="margin:14px 0 8px">💳 إعدادات حسابات الدفع</h3>
+    <p class="hint">أدخل رقم الحساب واسم المستفيد لكل تطبيق، ثم احفظ. ستظهر البيانات للعملاء في نافذة الدفع.</p>
+    <label for="adminBankakNumber">رقم حساب بنكك</label>
+    <input id="adminBankakNumber" type="text" placeholder="أدخل رقم حساب بنكك" style="width:100%;box-sizing:border-box;margin:6px 0 12px;padding:13px;border:1px solid #e6dadd;border-radius:13px">
+    <label for="adminBankakName">اسم مستفيد بنكك</label>
+    <input id="adminBankakName" type="text" placeholder="اسم صاحب الحساب" style="width:100%;box-sizing:border-box;margin:6px 0 12px;padding:13px;border:1px solid #e6dadd;border-radius:13px">
+    <label for="adminMayaNumber">رقم حساب ماي كاشي</label>
+    <input id="adminMayaNumber" type="text" placeholder="أدخل رقم حساب ماي كاشي" style="width:100%;box-sizing:border-box;margin:6px 0 12px;padding:13px;border:1px solid #e6dadd;border-radius:13px">
+    <label for="adminMayaName">اسم مستفيد ماي كاشي</label>
+    <input id="adminMayaName" type="text" placeholder="اسم صاحب الحساب" style="width:100%;box-sizing:border-box;margin:6px 0 12px;padding:13px;border:1px solid #e6dadd;border-radius:13px">
+    <button type="button" class="primary" style="width:100%" onclick="savePaymentSettings()">💾 حفظ بيانات الدفع</button>
+    <p class="hint" id="paymentSettingsStatus" role="status"></p>
   </div>
   <div class="admin-card" id="adminOrder" hidden>
     <button class="pill" style="margin-bottom:14px" onclick="backToList()">→ رجوع للقائمة</button>
@@ -862,12 +875,56 @@ if(document.documentElement.getAttribute('data-mode')==='home'){
   addEventListener('pagehide',saveDraft);
 }
 
-// بيانات التحويل: استبدل القيم التالية بأرقام الحسابات الصحيحة قبل نشر الموقع.
+// بيانات الدفع تُدار من لوحة الإدارة وتُحفظ في Firestore.
 const PAYMENT_ACCOUNTS = {
-  bankak: { label: 'بنكك — بنك الخرطوم', number: 'أضف رقم حساب بنكك هنا', name: 'اسم صاحب الحساب' },
-  mayacashi: { label: 'ماي كاشي', number: 'أضف رقم حساب ماي كاشي هنا', name: 'اسم صاحب الحساب' }
+  bankak: { label: 'بنكك — بنك الخرطوم', number: '', name: '' },
+  mayacashi: { label: 'ماي كاشي', number: '', name: '' }
 };
 let selectedPaymentBank = '';
+async function loadPaymentSettings(){
+  if(!isFirebaseReady()) return;
+  try{
+    const snap=await getDoc(doc(db,'siteSettings','paymentAccounts'));
+    if(snap.exists()){
+      const saved=snap.data()||{};
+      for(const key of ['bankak','mayacashi']){
+        if(saved[key]) PAYMENT_ACCOUNTS[key]={...PAYMENT_ACCOUNTS[key],...saved[key]};
+      }
+    }
+  }catch(e){ console.error('Load payment settings failed',e); }
+}
+async function fillAdminPaymentSettings(){
+  await loadPaymentSettings();
+  document.getElementById('adminBankakNumber').value=PAYMENT_ACCOUNTS.bankak.number||'';
+  document.getElementById('adminBankakName').value=PAYMENT_ACCOUNTS.bankak.name||'';
+  document.getElementById('adminMayaNumber').value=PAYMENT_ACCOUNTS.mayacashi.number||'';
+  document.getElementById('adminMayaName').value=PAYMENT_ACCOUNTS.mayacashi.name||'';
+}
+async function savePaymentSettings(){
+  const status=document.getElementById('paymentSettingsStatus');
+  if(!auth?.currentUser){ status.textContent='سجّل دخول الإدارة أولاً.'; return; }
+  const bankakNumber=document.getElementById('adminBankakNumber').value.trim();
+  const bankakName=document.getElementById('adminBankakName').value.trim();
+  const mayaNumber=document.getElementById('adminMayaNumber').value.trim();
+  const mayaName=document.getElementById('adminMayaName').value.trim();
+  if((bankakNumber&&!bankakName)||(mayaNumber&&!mayaName)){
+    status.textContent='أدخل رقم الحساب واسم المستفيد معاً لكل تطبيق.'; return;
+  }
+  try{
+    const settings={
+      bankak:{label:'بنكك — بنك الخرطوم',number:bankakNumber,name:bankakName},
+      mayacashi:{label:'ماي كاشي',number:mayaNumber,name:mayaName},
+      updatedAt:Date.now()
+    };
+    await setDoc(doc(db,'siteSettings','paymentAccounts'),settings);
+    PAYMENT_ACCOUNTS.bankak=settings.bankak;
+    PAYMENT_ACCOUNTS.mayacashi=settings.mayacashi;
+    status.textContent='تم حفظ بيانات حسابات الدفع بنجاح ✅';
+  }catch(e){
+    console.error(e);
+    status.textContent='تعذّر الحفظ. تحقق من صلاحيات Firestore ثم حاول مجدداً.';
+  }
+}
 function validateOrderForm(){
   const isGraduation=document.querySelector('.tab.active')?.dataset.group==='graduation';
   const required=[['groom',isGraduation?'اسم الخريج / الخريجة':'اسم العريس'],...(isGraduation?[]:[['bride','اسم العروس']]),['occasionText','نص المناسبة'],['date','تاريخ الحفل'],['time','الساعة'],['venue','اسم القاعة']];
@@ -875,8 +932,9 @@ function validateOrderForm(){
   if(selectedTemplateKey==='custom'&&!customPhotoDataURL){showToast('يرجى رفع صورتك الخاصة أولاً أو اختيار قالب جاهز');return false}
   return true;
 }
-function openPaymentModal(){
+async function openPaymentModal(){
   if(!validateOrderForm())return;
+  await loadPaymentSettings();
   selectedPaymentBank='';
   document.querySelectorAll('.bank-choice').forEach(b=>b.classList.remove('selected'));
   document.getElementById('accountDetails').hidden=true;
@@ -901,12 +959,12 @@ function copyPaymentAccount(){
 function confirmSelectedPayment(){
   if(!selectedPaymentBank){showToast('اختر تطبيق الدفع أولاً');return}
   const data=PAYMENT_ACCOUNTS[selectedPaymentBank];
-  if(!data.number||data.number.includes('أضف رقم')){showToast('لم تتم إضافة رقم الحساب لهذا التطبيق بعد. يرجى التواصل مع إدارة الموقع.');return}
-  document.getElementById('payStatus').textContent='جارٍ إرسال الطلب...';
-  submitOrder(data.label);
+  if(!data.number||!data.name){showToast('لم تُضف الإدارة بيانات هذا الحساب بعد. يرجى اختيار طريقة أخرى أو التواصل مع الإدارة.');return}
+  document.getElementById('payStatus').textContent='جارٍ تسجيل الطلب وإشعار الإدارة...';
+  submitOrder(data.label,data);
 }
 
-async function submitOrder(payment){
+async function submitOrder(payment,paymentAccount){
   if(!validateOrderForm())return;
   const isGraduation=document.querySelector('.tab.active')?.dataset.group==='graduation';
   if(!isFirebaseReady()){ showToast('لوحة التحكم لم تُعد بعد — راجع صاحب الموقع'); return; }
@@ -928,6 +986,8 @@ async function submitOrder(payment){
     music:music,
     clientWa:val('clientWhatsapp'),email:val('email'),
     payment:payment,
+    paymentAccountNumber:paymentAccount?.number||'',
+    paymentBeneficiary:paymentAccount?.name||'',
     status:'pending',
     ts:Date.now()
   };
@@ -960,11 +1020,16 @@ async function submitOrder(payment){
   window._sending=false;
   const who=isGraduation?order.groom:(order.groom+' و '+order.bride);
   const adminLink=location.origin+location.pathname+'#admin';
-  const msg='🌸 طلب جديد من موقع يلا نفرح\n'
-    +'👤 '+who+'\n'
-    +'📅 '+order.date+' — 🕒 '+order.time+'\n'
-    +'💳 المبلغ: 10,000 جنيه — سأرسل إشعار الدفع هنا لبدء العمل\n\n'
-    +'افتح لوحة التحكم للمراجعة والموافقة:\n'+adminLink;
+  const msg='🌸 طلب جديد من موقع يلا نفرح\\n'
+    +'🆔 رقم الطلب: '+id+'\\n'
+    +'👤 '+who+'\\n'
+    +'📅 '+order.date+' — 🕒 '+order.time+'\\n'
+    +'💳 طريقة الدفع: '+payment+'\\n'
+    +'🏦 رقم الحساب المحوّل إليه: '+(paymentAccount?.number||'غير محدد')+'\\n'
+    +'👤 المستفيد: '+(paymentAccount?.name||'غير محدد')+'\\n'
+    +'💰 المبلغ: 10,000 جنيه سوداني\\n'
+    +'📱 واتساب العميل: '+(order.clientWa||'غير مضاف')+'\\n\\n'
+    +'يرجى مراجعة الطلب وإشعار التحويل من لوحة الإدارة:\\n'+adminLink;
   const wa='https://wa.me/'+OWNER_WHATSAPP+'?text='+encodeURIComponent(msg);
   const link=document.getElementById('payWa');
   link.href=wa; link.hidden=false; document.getElementById('payOk').hidden=true;
@@ -987,6 +1052,7 @@ function initAdmin(){
       document.getElementById('adminOrder').hidden=true;
       document.getElementById('adminList').hidden=false;
       watchOrders();
+      fillAdminPaymentSettings();
     }
   });
 }
@@ -1098,6 +1164,8 @@ function renderOrder(){
     +'<div class="odef"><b>واتساب العميل</b><span>'+(o.clientWa||'غير مضاف')+'</span></div>'
     +'<div class="odef"><b>البريد</b><span>'+(o.email||'غير مضاف')+'</span></div>'
     +'<div class="odef"><b>الدفع</b><span>'+o.payment+'</span></div>'
+    +(currentOrder.paymentAccountNumber?'<div class="odef"><b>رقم الحساب</b><span>'+esc(currentOrder.paymentAccountNumber)+'</span></div>':'')
+    +(currentOrder.paymentBeneficiary?'<div class="odef"><b>اسم المستفيد</b><span>'+esc(currentOrder.paymentBeneficiary)+'</span></div>':'')
     +progHtml;
 }
 async function approveOrder(){
@@ -1271,5 +1339,5 @@ async function addWish(){
   else if(mode==='guest') initGuest();
 })();
 
-Object.assign(window, {previewDraft, clearDraft, openBuilder, goHome, handleCustomPhoto, addProgram, removeProgram, submitOrder, checkAdminPass, adminSignOut, openOrder, backToList, approveOrder, previewOrder, hideOrder, copyInvLink, sendToClient, addWish, openPaymentModal, selectPaymentBank, copyPaymentAccount, confirmSelectedPayment});
+Object.assign(window, {previewDraft, clearDraft, openBuilder, goHome, handleCustomPhoto, addProgram, removeProgram, submitOrder, checkAdminPass, adminSignOut, openOrder, backToList, approveOrder, previewOrder, hideOrder, copyInvLink, sendToClient, addWish, openPaymentModal, selectPaymentBank, copyPaymentAccount, confirmSelectedPayment, savePaymentSettings});
 </script></body></html>

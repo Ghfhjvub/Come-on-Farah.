@@ -528,6 +528,7 @@ window.lxCardInit=function(root,scenes,go){
   if(!window.__cardEdit)return;
   if(!gen)document.body.classList.add('lxc-on');
   let sel=null,dirty=false,drag=null,ci=0,dragUntil=0;
+  let qt=0;const qs=()=>{dirty=true;clearTimeout(qt);qt=setTimeout(save,900)};
   const bar=document.createElement('div');bar.className='lxc-bar';
   const B=(a,t,c)=>'<button type="button" data-a="'+a+'"'+(c?' class="'+c+'"':'')+'>'+t+'</button>';
   bar.innerHTML='<div class="h"></div><div class="r">'+B('prev','⏮')+'<b id="lxcN" dir="ltr" style="align-self:center"></b>'+B('next','⏭')+B('par','⤴')+B('split','✂️')+B('join','🔗')+B('rst','🧽')+B('tg','👁')+'</div><div class="r">'+B('up','⬆️')+B('down','⬇️')+B('right','➡️')+B('left','⬅️')+B('grow','➕')+B('shrink','➖')+B('rl','⟲')+B('rr','⟳')+'</div><div class="r">'+B('save','💾 حفظ للجميع','sv')+B('exit','✖ خروج')+'</div>';
@@ -536,21 +537,21 @@ window.lxCardInit=function(root,scenes,go){
   const select=el=>{if(sel)sel.classList.remove('lxc-sel');sel=el;if(el)el.classList.add('lxc-sel');H(el?'تم التحديد ✅ اسحبه أو استخدم الأزرار':'المس عنصراً (وردة، رسمة، نص) لتحديده')};
   const show=n=>{ci=cl(n,0,scenes.length-1);go(ci);select(null);bar.querySelector('#lxcN').textContent=(ci+1)+' / '+scenes.length};
   const pick=e=>{for(const n of document.elementsFromPoint(e.clientX,e.clientY)){if(bar.contains(n))return null;const t=n.closest('[data-ck]');if(t)return t}return null};
-  const nud=f=>{const i=cur();if(!i){H('المس عنصراً لتحديده أولاً');return}f(i);i.x=cl(i.x,-100,100);i.y=cl(i.y,-900,900);i.s=cl(+i.s.toFixed(3),.2,4);ap(i);dirty=true};
+  const nud=f=>{const i=cur();if(!i){H('المس عنصراً لتحديده أولاً');return}f(i);i.x=cl(i.x,-100,100);i.y=cl(i.y,-900,900);i.s=cl(+i.s.toFixed(3),.2,4);ap(i);qs()};
   async function save(){const it=[];for(const k in map){const i=map[k];if(i.x||i.y||i.s!==1||i.r)it.push({k:k,x:Math.round(i.x*10)/10,y:Math.round(i.y),s:Math.round(i.s*1000)/1000,r:Math.round(i.r*10)/10})}
-    splitKeys.forEach(k=>it.push({k:k,w:1}));H('جارٍ الحفظ...');try{await window.cardLayoutSave(it);dirty=false;H('تم الحفظ ✅ سيراه كل الزوار')}catch(e){console.error(e);H('تعذّر الحفظ ('+(e.code||e.message||'خطأ')+')')}}
+    splitKeys.forEach(k=>it.push({k:k,w:1}));H('جارٍ الحفظ...');try{await window.cardLayoutSave(it);dirty=false;H(window.__invWarn?'حُفظ للطلب لكن تعذّر تحديث رابط العميل ('+window.__invWarn+')':'تم الحفظ تلقائياً ✅ يظهر في المعاينة وفي رابط العميل')}catch(e){console.error(e);H('تعذّر الحفظ ('+(e.code||e.message||'خطأ')+')')}}
   const A={prev:()=>show(ci-1),next:()=>show(ci+1),tg:()=>bar.classList.toggle('lxc-min'),
     up:()=>nud(i=>{i.y-=4}),down:()=>nud(i=>{i.y+=4}),right:()=>nud(i=>{i.x+=1}),left:()=>nud(i=>{i.x-=1}),
     grow:()=>nud(i=>{i.s*=1.06}),shrink:()=>nud(i=>{i.s/=1.06}),rl:()=>nud(i=>{i.r-=3}),rr:()=>nud(i=>{i.r+=3}),
     rst:()=>nud(i=>{i.x=0;i.y=0;i.r=0;i.s=1}),
-    split:()=>{const el=sel;if(!el){H('حدّد نصاً أولاً');return}if(split(el)){select(null);dirty=true;H('تم فصل الكلمات ✂️ المس كل كلمة لتحريكها')}else H('لا يمكن فصل هذا العنصر (كلمة واحدة أو عنصر مركب)')},
-    join:()=>{const el=sel&&sel.closest('[data-sp]');if(el&&join(el)){select(null);dirty=true;H('تم دمج الكلمات 🔗')}else H('حدّد نصاً مفصولاً أو إحدى كلماته أولاً')},
+    split:()=>{const el=sel;if(!el){H('حدّد نصاً أولاً');return}if(split(el)){select(null);qs();H('تم فصل الكلمات ✂️ المس كل كلمة لتحريكها')}else H('لا يمكن فصل هذا العنصر (كلمة واحدة أو عنصر مركب)')},
+    join:()=>{const el=sel&&sel.closest('[data-sp]');if(el&&join(el)){select(null);qs();H('تم دمج الكلمات 🔗')}else H('حدّد نصاً مفصولاً أو إحدى كلماته أولاً')},
     par:()=>{const p=sel&&sel.parentElement&&sel.parentElement.closest('[data-ck]');if(p)select(p);else H('لا يوجد عنصر أعلى')},
     save:save,exit:()=>{if(dirty&&!confirm('توجد تغييرات لم تُحفظ. الخروج؟'))return;const b=parent.document.querySelector('#previewBox button');if(b)b.click()}};
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&A[b.dataset.a])A[b.dataset.a]()});
   document.addEventListener('click',e=>{if(bar.contains(e.target))return;e.preventDefault();e.stopPropagation();if(Date.now()<dragUntil)return;select(pick(e))},true);
   addEventListener('pointerdown',e=>{if(bar.contains(e.target)||!sel)return;const i=cur();if(!i||pick(e)!==sel)return;drag={x:e.clientX,y:e.clientY,x0:i.x,y0:i.y,i:i,m:false}},true);
-  addEventListener('pointermove',e=>{const d=drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.m&&Math.abs(dx)<4&&Math.abs(dy)<4)return;d.m=true;dirty=true;const u=Math.min(innerWidth*.01,4.3);d.i.x=cl(d.x0+dx/u,-100,100);d.i.y=cl(d.y0+dy,-900,900);ap(d.i)},true);
+  addEventListener('pointermove',e=>{const d=drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.m&&Math.abs(dx)<4&&Math.abs(dy)<4)return;d.m=true;qs();const u=Math.min(innerWidth*.01,4.3);d.i.x=cl(d.x0+dx/u,-100,100);d.i.y=cl(d.y0+dy,-900,900);ap(d.i)},true);
   const end=()=>{if(drag&&drag.m)dragUntil=Date.now()+250;drag=null};addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
   show(0);
 };
@@ -1204,7 +1205,7 @@ function openOrder(id){
   }
 }
 async function previewOrder(){
-  const o=currentOrder, id=currentOrderId;
+  const id=currentOrderId, o=ordersCache[id]||currentOrder;
   const box=document.createElement('div');
   box.style.cssText='position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column';
   const close=document.createElement('button');
@@ -1341,7 +1342,7 @@ window.cardLayoutSave=async function(items){
   const pv=window.parent!==window?window.parent.__preview:null;
   if(pv&&pv._orderId){
     await updateDoc(doc(db,'weddingOrders',pv._orderId),{cardLayout:items});
-    try{await updateDoc(doc(db,'invitations',pv._orderId),{cardLayout:items})}catch(e){}
+    window.__invWarn='';try{await updateDoc(doc(db,'invitations',pv._orderId),{cardLayout:items})}catch(e){if(e.code!=='not-found')window.__invWarn=e.code||'خطأ'}
     window.__cardLayoutOrder=items;return;
   }
   await setDoc(doc(db,'siteSettings','layout'),{card:items,cardUpdatedAt:Date.now()},{merge:true});
